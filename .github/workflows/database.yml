@@ -25,18 +25,30 @@ jobs:
       - name: Check a fresh install, permissions and repeat install protection
         run: |
           query() { docker exec -i supabase_db_docscheck psql -U postgres -d postgres -Atq -v ON_ERROR_STOP=1 "$@"; }
+          test "$(query < check.sql)" = 'NEW PROJECT'
+          query -c 'create schema uc'
+          test "$(query < setup.sql)" = 'CHECK PROJECT|'
+          test "$(query < recover.sql)" = 'CHECK PROJECT|'
+          query -c 'drop schema uc'
           query < setup.sql > /tmp/first
-          grep -Eq '^[a-f0-9]{64}$' /tmp/first
+          test "$(query < check.sql)" = 'ALREADY PREPARED'
+          test "$(query < setup.sql)" = 'ALREADY PREPARED|'
+          test "$(query -c "select count(*) from pg_tables where schemaname='uc' and rowsecurity")" = 29
+          grep -Eq '^PREPARED[|][a-f0-9]{64}$' /tmp/first
           test "$(query -c 'select count(*) from librebarber_ops.migrations')" = 26
           test "$(query -c "select public from storage.buckets where id='merchant-private'")" = f
           # Hosted postgres is not a member of the restricted login. Use the same login as the app.
-          export PGPASSWORD=$(grep -E '^[a-f0-9]{64}$' /tmp/first)
+          export PGPASSWORD=$(cut -d'|' -f2 /tmp/first)
           runtime() { docker exec -i -e PGPASSWORD supabase_db_docscheck psql -h 127.0.0.1 -U urban_runtime -d postgres -Atq -v ON_ERROR_STOP=1 "$@"; }
           test "$(runtime -c 'select demo from uc.shop')" = f
           if runtime -c 'select * from auth.users' 2>/dev/null; then exit 1; fi
+          query < recover.sql > /tmp/replaced
+          grep -Eq '^PASSWORD REPLACED[|][a-f0-9]{64}$' /tmp/replaced
+          test "$PGPASSWORD" != "$(cut -d'|' -f2 /tmp/replaced)"
+          export PGPASSWORD=$(cut -d'|' -f2 /tmp/replaced)
+          test "$(runtime -c 'select demo from uc.shop')" = f
           unset PGPASSWORD
-          rm /tmp/first
-          if query < setup.sql > /dev/null 2>&1; then exit 1; fi
+          rm /tmp/first /tmp/replaced
           id=$(query -c 'select gen_random_uuid()')
           sed "s/YOUR_VERIFIED_USER_ID/$id/" owner.sql >/tmp/owner
           if query </tmp/owner 2>/dev/null; then exit 1; fi
@@ -44,5 +56,9 @@ jobs:
           query </tmp/owner
           test "$(query -c "select count(*) from uc.staff where owner and id='$id'")" = 1
           if query </tmp/owner 2>/dev/null; then exit 1; fi
+          test "$(query < setup.sql)" = 'SHOP IN USE|'
+          test "$(query < recover.sql)" = 'SHOP IN USE|'
+          query -c 'alter table uc.bookings disable row level security'
+          test "$(query < check.sql)" = 'CHECK PROJECT'
       - if: always()
         run: npx --yes supabase@3.7.0 stop --no-backup

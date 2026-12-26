@@ -170,7 +170,7 @@ async function checkBrowser(engine, url) {
     await page.setViewportSize({ width: 1280, height: 844 })
     await page.click('aside a[href="#online/4"]')
     await page.click('[data-file]')
-    await page.waitForFunction(() => window.copied?.includes('pg_temp.first_login'))
+    await page.waitForFunction(() => window.copied?.includes('pg_temp.prepare_shop'))
     assert.equal(await page.evaluate(() => window.copied), await readFile('setup.sql', 'utf8'))
     await page.click('aside a[href="#online/6"]')
     await page.waitForSelector('#group-site[open]')

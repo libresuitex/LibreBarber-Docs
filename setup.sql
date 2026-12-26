@@ -1,20 +1,76 @@
--- LibreBarber · 487cb1f4fb3d3ea828c9c4ccd89121300421ab87 · NEW SUPABASE PROJECT ONLY
--- See LICENSE. Use the private SQL Editor as postgres. Run the entire file once.
-begin;
-do $$begin
- perform pg_advisory_xact_lock(721442);
- if to_regnamespace('uc') is not null or to_regnamespace('librebarber_ops') is not null
-    or exists(select from pg_roles where rolname='urban_runtime') then
-   raise exception 'Existing installation detected. Nothing was changed.';
- end if;
- if to_regclass('auth.users') is null or to_regclass('storage.buckets') is null then
-   raise exception 'Wait for Auth and Storage to finish starting.';
- end if;
-end$$;
-create schema librebarber_ops;
-create table librebarber_ops.migrations(name text primary key, checksum text not null, applied_at timestamptz default now());
+-- LibreBarber · 1fb1a721474ef2e78a89c60d7b5cb570a4014214 · Supabase SQL Editor as postgres
+-- Run the complete file. Temporary helpers disappear when the session ends.
+-- Only for a new project. The script enables RLS. A repeat never changes a password.
+create or replace function pg_temp.shop_status() returns text language plpgsql
+set search_path=pg_catalog as $check$
+begin
+  if to_regclass('auth.users') is null or to_regclass('storage.buckets') is null then
+    return 'WAIT FOR SUPABASE';
+  end if;
+  if to_regnamespace('uc') is null and to_regnamespace('librebarber_ops') is null
+     and not exists(select from pg_roles where rolname='urban_runtime') then
+    if exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
+    return 'NEW PROJECT';
+  end if;
+  if to_regclass('librebarber_ops.migrations') is null
+     or not exists(select from pg_roles where rolname='urban_runtime' and rolcanlogin
+                   and not rolsuper and not rolbypassrls and not rolcreaterole and not rolcreatedb)
+     or not exists(select from storage.buckets where id='merchant-private' and public=false)
+     or exists(select required.name from unnest(array['shop','hours','overrides','services','chairs','customers','staff','skills','shifts','periods','bookings','claims','payments','cases','audit','limits','demo_users','sessions','simulated_transactions','demo_recovery','waitlist','waitlist_alerts','booking_reminders','booking_updates','waitlist_closure_notices','shop_images','shop_contacts','push_devices','push_log']) as required(name)
+               except select tablename::text from pg_tables where schemaname='uc' and rowsecurity)
+  then return 'CHECK PROJECT'; end if;
+  if (select count(*) from librebarber_ops.migrations) <> 26
+     or exists(values ('20261221000100_urban.sql','312cadf4f32cb46ffea3a01df08f1a2b9036bbbc54b942ac88116a67b035cc5d'),
+                      ('20261221000200_supabase.sql','064ad4ab37045baa78e60cdfdeb9fc8beb4868457aba731aa83367f0b17989dd'),
+                      ('20261221000300_access.sql','d1c889913a3ab8046685b09034b808d174c0997cb67ba22a9eacc03aacc08fa5'),
+                      ('20261221000400_demo_recovery.sql','78b923fe01f96e18d53abe6450423b1b0065f1f0140c369bdef2c6166e9d2b40'),
+                      ('20261222000100_waitlist.sql','8a1e5406cb63d143591a8d56a9abb76618cf69bfa1667b1cd8c9313975f100bd'),
+                      ('20261222000200_waitlist_alerts.sql','cc941f132f35b495e9929092438b3eb8ce96433dc38096d29faa5f77936cb07d'),
+                      ('20261222000300_booking_reminders.sql','7061ebec6b963ca3c9032700db24f980e85e1f6f3c4aaf1d699f76f1e40d1e30'),
+                      ('20261222000400_refund_tracking.sql','2645fd327c296e4843e75d02c3651abd1c55c461cdf5ef024a4e2867d700273d'),
+                      ('20261222000500_payment_issue_categories.sql','efa8fb5e0263809c30c6a86158cc827127662da268f22999ed8f49bae431fe86'),
+                      ('20261223000100_arrival_times.sql','08503ea61ccc2870f3620a6f7f4c3cc2655b4be2cfc1b40dbde9c80c0d9422ea'),
+                      ('20261223000200_service_times.sql','72ac352b6984e354238a1853e5cdd0632d9c32b5fbddbb6ae8cbb11329f4c09c'),
+                      ('20261223000300_no_show_records.sql','a60fb149954a2a105f2c0dc25f1ddf0eff055a49235cf822c6f903cf223c1234'),
+                      ('20261223000400_waitlist_offer_expiry.sql','270cbcad97d6f990aadc77cdf74500402387a1502892cf10eb154129842da65e'),
+                      ('20261223000500_reminder_delivery_log.sql','582191dbfd68dafa4df380868f1979dbeec4db0418595d25f065a14595e41a6c'),
+                      ('20261223000600_waitlist_offer_email.sql','51c121976849699675389d6ae0a4eecda5a38e77fca9cc127637120131903b85'),
+                      ('20261223000700_waitlist_offer_slot_lock.sql','4782c4779611d40492a80e41d5c7c63dfe186be71453346f61391b5eb8c24394'),
+                      ('20261223000800_booking_update_emails.sql','c7d03f5a8b824059f654fe93229b1b893200880addf619316edd055a5d64d35c'),
+                      ('20261223000900_waitlist_closure_notices.sql','892b5932749c2bd74b6c4582c1fc35eee627f7e9f4c90d1b2b6fe07ee87fbee4'),
+                      ('20261223001000_runtime_access_updates.sql','f9f5ee1baf3fe90142d3b9ba331b2ebc62cc8995b3011ed0e4a07aa1fd8fcabd'),
+                      ('20261223001100_postgres_runtime_role.sql','ae6436dae616f018e204b29d04f1ac98a8c3d0237fb2211500dec85e6943ecbd'),
+                      ('20261225000100_business_profile.sql','4dcc885488a7874f686172474a7454a7de03c9fa6eb28275475572234d57fc87'),
+                      ('20261225000200_shop_images.sql','5936064219e428125c82e85542e3e3fdbcd43ae7c14159821231c7709e15f019'),
+                      ('20261225000300_visit_terms.sql','39283a4b2eb29118caab3d34ff2dc0f4413df2a6efe04971200edc4738187fbb'),
+                      ('20261225000400_shop_contacts.sql','d8e32837ab62d00a0881564f26ee60afb251d85b91b226a12a3f04b89200fc06'),
+                      ('20261226000100_librebarber.sql','065fdf72b1a8a6094d1784daaf70b44702c032a50ed96843fc693e3099533442'),
+                      ('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6')
+               except select name,checksum from librebarber_ops.migrations)
+     or not exists(select from uc.shop where id=1 and demo=false)
+     or not has_schema_privilege('urban_runtime','uc','usage')
+     or not has_table_privilege('urban_runtime','uc.bookings','insert')
+  then return 'CHECK PROJECT'; end if;
+  if exists(select from uc.staff) or exists(select from uc.bookings) or exists(select from uc.customers)
+     or exists(select from auth.users) then return 'SHOP IN USE'; end if;
+  return 'ALREADY PREPARED';
+exception when undefined_column or undefined_table or insufficient_privilege then
+  return 'CHECK PROJECT';
+end $check$;
 
--- 20261221000100_urban.sql
+create or replace function pg_temp.prepare_shop() returns table(status text,app_password text)
+language plpgsql set search_path=pg_catalog as $install$
+begin
+  perform pg_advisory_xact_lock(721442);
+  status := pg_temp.shop_status();
+  if status <> 'NEW PROJECT' then
+    return next;
+    return;
+  end if;
+  create schema librebarber_ops;
+  create table librebarber_ops.migrations(name text primary key, checksum text not null, applied_at timestamptz default now());
+  alter table librebarber_ops.migrations enable row level security;
+  execute $migration$
 create schema if not exists extensions;
 create extension if not exists btree_gist with schema extensions;
 create schema uc;
@@ -103,9 +159,9 @@ do $$ declare t text; begin
 end $$;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261221000100_urban.sql','312cadf4f32cb46ffea3a01df08f1a2b9036bbbc54b942ac88116a67b035cc5d');
-
--- 20261221000200_supabase.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261221000100_urban.sql','312cadf4f32cb46ffea3a01df08f1a2b9036bbbc54b942ac88116a67b035cc5d');
+  execute $migration$
 -- The standalone test cluster has neither Supabase Storage nor pg_cron.
 do $$ begin
  if to_regclass('storage.buckets') is not null then
@@ -118,9 +174,9 @@ do $$ begin
  end if;
 end $$;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261221000200_supabase.sql','064ad4ab37045baa78e60cdfdeb9fc8beb4868457aba731aa83367f0b17989dd');
-
--- 20261221000300_access.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261221000200_supabase.sql','064ad4ab37045baa78e60cdfdeb9fc8beb4868457aba731aa83367f0b17989dd');
+  execute $migration$
 -- A dedicated application role for a Supabase project. It cannot sign in
 -- until an operator sets credentials. Never grant membership to API roles.
 do $$ declare t text;
@@ -141,9 +197,9 @@ begin
  end if;
 end $$;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261221000300_access.sql','d1c889913a3ab8046685b09034b808d174c0997cb67ba22a9eacc03aacc08fa5');
-
--- 20261221000400_demo_recovery.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261221000300_access.sql','d1c889913a3ab8046685b09034b808d174c0997cb67ba22a9eacc03aacc08fa5');
+  execute $migration$
 -- Local outbox only. This table stays empty in all hosted modes.
 create table uc.demo_recovery (
  digest text primary key, user_id uuid not null references uc.demo_users(id), expires timestamptz not null
@@ -151,9 +207,9 @@ create table uc.demo_recovery (
 alter table uc.demo_recovery enable row level security;
 revoke all on uc.demo_recovery from public;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261221000400_demo_recovery.sql','78b923fe01f96e18d53abe6450423b1b0065f1f0140c369bdef2c6166e9d2b40');
-
--- 20261222000100_waitlist.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261221000400_demo_recovery.sql','78b923fe01f96e18d53abe6450423b1b0065f1f0140c369bdef2c6166e9d2b40');
+  execute $migration$
 set search_path=uc,pg_catalog;
 create table waitlist (
   id uuid primary key default gen_random_uuid(),
@@ -167,9 +223,9 @@ create table waitlist (
 create index waitlist_day_service on waitlist(day,service);
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261222000100_waitlist.sql','8a1e5406cb63d143591a8d56a9abb76618cf69bfa1667b1cd8c9313975f100bd');
-
--- 20261222000200_waitlist_alerts.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261222000100_waitlist.sql','8a1e5406cb63d143591a8d56a9abb76618cf69bfa1667b1cd8c9313975f100bd');
+  execute $migration$
 set search_path=uc,pg_catalog;
 create table waitlist_alerts (
   id uuid primary key default gen_random_uuid(),
@@ -180,9 +236,9 @@ create table waitlist_alerts (
 );
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261222000200_waitlist_alerts.sql','cc941f132f35b495e9929092438b3eb8ce96433dc38096d29faa5f77936cb07d');
-
--- 20261222000300_booking_reminders.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261222000200_waitlist_alerts.sql','cc941f132f35b495e9929092438b3eb8ce96433dc38096d29faa5f77936cb07d');
+  execute $migration$
 set search_path=uc,pg_catalog;
 create table booking_reminders (
   booking uuid primary key references bookings(id) on delete cascade,
@@ -191,9 +247,9 @@ create table booking_reminders (
 );
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261222000300_booking_reminders.sql','7061ebec6b963ca3c9032700db24f980e85e1f6f3c4aaf1d699f76f1e40d1e30');
-
--- 20261222000400_refund_tracking.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261222000300_booking_reminders.sql','7061ebec6b963ca3c9032700db24f980e85e1f6f3c4aaf1d699f76f1e40d1e30');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table cases
   add column refund_status text check(refund_status in ('pending','processing','refunded','no-refund')),
@@ -203,47 +259,47 @@ update cases x set refund_status='pending',refund_updated_at=clock_timestamp()
 from payments p where p.booking=x.booking and x.resolution is null;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261222000400_refund_tracking.sql','2645fd327c296e4843e75d02c3651abd1c55c461cdf5ef024a4e2867d700273d');
-
--- 20261222000500_payment_issue_categories.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261222000400_refund_tracking.sql','2645fd327c296e4843e75d02c3651abd1c55c461cdf5ef024a4e2867d700273d');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table cases add column category text not null default 'other'
   check(category in ('amount','not-found','duplicate','late','refund','other'));
 update cases set category='refund' where refund_status is not null;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261222000500_payment_issue_categories.sql','efa8fb5e0263809c30c6a86158cc827127662da268f22999ed8f49bae431fe86');
-
--- 20261223000100_arrival_times.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261222000500_payment_issue_categories.sql','efa8fb5e0263809c30c6a86158cc827127662da268f22999ed8f49bae431fe86');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table bookings add column checked_in_at timestamptz;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000100_arrival_times.sql','08503ea61ccc2870f3620a6f7f4c3cc2655b4be2cfc1b40dbde9c80c0d9422ea');
-
--- 20261223000200_service_times.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000100_arrival_times.sql','08503ea61ccc2870f3620a6f7f4c3cc2655b4be2cfc1b40dbde9c80c0d9422ea');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table bookings add column service_started_at timestamptz, add column completed_at timestamptz;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000200_service_times.sql','72ac352b6984e354238a1853e5cdd0632d9c32b5fbddbb6ae8cbb11329f4c09c');
-
--- 20261223000300_no_show_records.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000200_service_times.sql','72ac352b6984e354238a1853e5cdd0632d9c32b5fbddbb6ae8cbb11329f4c09c');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table bookings add column no_show_at timestamptz, add column no_show_reason text not null default '';
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000300_no_show_records.sql','a60fb149954a2a105f2c0dc25f1ddf0eff055a49235cf822c6f903cf223c1234');
-
--- 20261223000400_waitlist_offer_expiry.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000300_no_show_records.sql','a60fb149954a2a105f2c0dc25f1ddf0eff055a49235cf822c6f903cf223c1234');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table waitlist_alerts
   add column expires_at timestamptz not null default (clock_timestamp() + interval '30 minutes');
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000400_waitlist_offer_expiry.sql','270cbcad97d6f990aadc77cdf74500402387a1502892cf10eb154129842da65e');
-
--- 20261223000500_reminder_delivery_log.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000400_waitlist_offer_expiry.sql','270cbcad97d6f990aadc77cdf74500402387a1502892cf10eb154129842da65e');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table booking_reminders
   add column attempts int not null default 0 check(attempts>=0),
@@ -251,9 +307,9 @@ alter table booking_reminders
   add column last_error text not null default '';
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000500_reminder_delivery_log.sql','582191dbfd68dafa4df380868f1979dbeec4db0418595d25f065a14595e41a6c');
-
--- 20261223000600_waitlist_offer_email.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000500_reminder_delivery_log.sql','582191dbfd68dafa4df380868f1979dbeec4db0418595d25f065a14595e41a6c');
+  execute $migration$
 set search_path=uc,pg_catalog;
 alter table waitlist add column email text not null default '';
 alter table waitlist_alerts
@@ -263,9 +319,9 @@ alter table waitlist_alerts
   add column notification_error text not null default '';
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000600_waitlist_offer_email.sql','51c121976849699675389d6ae0a4eecda5a38e77fca9cc127637120131903b85');
-
--- 20261223000700_waitlist_offer_slot_lock.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000600_waitlist_offer_email.sql','51c121976849699675389d6ae0a4eecda5a38e77fca9cc127637120131903b85');
+  execute $migration$
 set search_path=uc,pg_catalog;
 update waitlist_alerts set expires_at=clock_timestamp();
 alter table waitlist_alerts
@@ -278,9 +334,9 @@ alter table waitlist_alerts
   );
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000700_waitlist_offer_slot_lock.sql','4782c4779611d40492a80e41d5c7c63dfe186be71453346f61391b5eb8c24394');
-
--- 20261223000800_booking_update_emails.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000700_waitlist_offer_slot_lock.sql','4782c4779611d40492a80e41d5c7c63dfe186be71453346f61391b5eb8c24394');
+  execute $migration$
 set search_path=uc,pg_catalog;
 create table booking_updates (
   id uuid primary key default gen_random_uuid(),
@@ -297,9 +353,9 @@ create table booking_updates (
 create index booking_updates_pending on booking_updates(created_at) where sent_at is null;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000800_booking_update_emails.sql','c7d03f5a8b824059f654fe93229b1b893200880addf619316edd055a5d64d35c');
-
--- 20261223000900_waitlist_closure_notices.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000800_booking_update_emails.sql','c7d03f5a8b824059f654fe93229b1b893200880addf619316edd055a5d64d35c');
+  execute $migration$
 set search_path=uc,pg_catalog;
 create table waitlist_closure_notices (
   id uuid primary key default gen_random_uuid(),
@@ -315,9 +371,9 @@ create table waitlist_closure_notices (
 create index waitlist_closure_notices_pending on waitlist_closure_notices(created_at) where sent_at is null;
 reset search_path;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223000900_waitlist_closure_notices.sql','892b5932749c2bd74b6c4582c1fc35eee627f7e9f4c90d1b2b6fe07ee87fbee4');
-
--- 20261223001000_runtime_access_updates.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223000900_waitlist_closure_notices.sql','892b5932749c2bd74b6c4582c1fc35eee627f7e9f4c90d1b2b6fe07ee87fbee4');
+  execute $migration$
 do $$ declare t text;
 begin
   for t in select tablename from pg_tables where schemaname='uc' loop
@@ -335,9 +391,9 @@ begin
   end if;
 end $$;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223001000_runtime_access_updates.sql','f9f5ee1baf3fe90142d3b9ba331b2ebc62cc8995b3011ed0e4a07aa1fd8fcabd');
-
--- 20261223001100_postgres_runtime_role.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223001000_runtime_access_updates.sql','f9f5ee1baf3fe90142d3b9ba331b2ebc62cc8995b3011ed0e4a07aa1fd8fcabd');
+  execute $migration$
 do $$ declare t text;
 begin
   if not exists(select 1 from pg_roles where rolname='urban_runtime') then
@@ -361,17 +417,17 @@ begin
   end loop;
 end $$;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261223001100_postgres_runtime_role.sql','ae6436dae616f018e204b29d04f1ac98a8c3d0237fb2211500dec85e6943ecbd');
-
--- 20261225000100_business_profile.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261223001100_postgres_runtime_role.sql','ae6436dae616f018e204b29d04f1ac98a8c3d0237fb2211500dec85e6943ecbd');
+  execute $migration$
 -- Existing shops retain the original defaults until the owner saves a profile.
 alter table uc.shop
   add column profile jsonb not null default '{}' check (jsonb_typeof(profile) = 'object'),
   add column revision integer not null default 0;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261225000100_business_profile.sql','4dcc885488a7874f686172474a7454a7de03c9fa6eb28275475572234d57fc87');
-
--- 20261225000200_shop_images.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261225000100_business_profile.sql','4dcc885488a7874f686172474a7454a7de03c9fa6eb28275475572234d57fc87');
+  execute $migration$
 create table uc.shop_images (
   kind text primary key check (kind in ('logo','hero')),
   id uuid unique not null,
@@ -381,17 +437,17 @@ alter table uc.shop_images enable row level security;
 grant select, insert, update, delete on uc.shop_images to urban_runtime;
 create policy server_only on uc.shop_images for all to urban_runtime using (true) with check (true);
 
-insert into librebarber_ops.migrations(name,checksum) values('20261225000200_shop_images.sql','5936064219e428125c82e85542e3e3fdbcd43ae7c14159821231c7709e15f019');
-
--- 20261225000300_visit_terms.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261225000200_shop_images.sql','5936064219e428125c82e85542e3e3fdbcd43ae7c14159821231c7709e15f019');
+  execute $migration$
 alter table uc.bookings
   add column change_cutoff integer check(change_cutoff between 0 and 1440),
   add column balance_method text not null default '';
 update uc.bookings set change_cutoff=(select cutoff from uc.shop) where change_cutoff is null;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261225000300_visit_terms.sql','39283a4b2eb29118caab3d34ff2dc0f4413df2a6efe04971200edc4738187fbb');
-
--- 20261225000400_shop_contacts.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261225000300_visit_terms.sql','39283a4b2eb29118caab3d34ff2dc0f4413df2a6efe04971200edc4738187fbb');
+  execute $migration$
 -- Imported contacts are independent of authenticated customer accounts.
 create table uc.shop_contacts (
   phone text primary key,
@@ -401,9 +457,9 @@ alter table uc.shop_contacts enable row level security;
 grant select, insert, delete on uc.shop_contacts to urban_runtime;
 create policy server_only on uc.shop_contacts for all to urban_runtime using (true) with check (true);
 
-insert into librebarber_ops.migrations(name,checksum) values('20261225000400_shop_contacts.sql','d8e32837ab62d00a0881564f26ee60afb251d85b91b226a12a3f04b89200fc06');
-
--- 20261226000100_librebarber.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261225000400_shop_contacts.sql','d8e32837ab62d00a0881564f26ee60afb251d85b91b226a12a3f04b89200fc06');
+  execute $migration$
 -- Keep all issued references, receipts and customer links intact.
 alter table uc.bookings alter column code set default
   ('LB-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 9)));
@@ -426,9 +482,9 @@ update uc.shop set
   ], null)
 where demo or not exists (select 1 from uc.staff);
 
-insert into librebarber_ops.migrations(name,checksum) values('20261226000100_librebarber.sql','065fdf72b1a8a6094d1784daaf70b44702c032a50ed96843fc693e3099533442');
-
--- 20261227000100_device_reminders.sql
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261226000100_librebarber.sql','065fdf72b1a8a6094d1784daaf70b44702c032a50ed96843fc693e3099533442');
+  execute $migration$
 -- Private device addresses are deliberately excluded from portable snapshots.
 create table uc.push_devices (
  id uuid primary key default gen_random_uuid(), account uuid not null,
@@ -446,20 +502,18 @@ create policy server_only on uc.push_devices for all to urban_runtime using(true
 create policy server_only on uc.push_log for all to urban_runtime using(true) with check(true);
 grant select,insert,delete on uc.push_devices,uc.push_log to urban_runtime;
 
-insert into librebarber_ops.migrations(name,checksum) values('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6');
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6');
+  if exists(select from pg_roles where rolname='urban_runtime' and rolcanlogin) then
+    raise exception 'Existing login preserved.';
+  end if;
+  app_password := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+  execute format('alter role urban_runtime login password %L',app_password);
+  if pg_temp.shop_status() <> 'ALREADY PREPARED' then
+    raise exception 'Setup checks failed. No changes saved. Check your Supabase project.';
+  end if;
+  status := 'PREPARED';
+  return next;
+end $install$;
 
--- Generate the login in the database. No password is embedded in query history.
-create function pg_temp.first_login() returns text language plpgsql as $body$
-declare pw text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
-begin
- if not exists(select from storage.buckets where id='merchant-private' and public=false) then
-   raise exception 'Private storage is unavailable.';
- end if;
- if exists(select from pg_roles where rolname='urban_runtime' and rolcanlogin) then
-   raise exception 'Existing login preserved.';
- end if;
- execute format('alter role urban_runtime login password %L',pw);
- return pw;
-end $body$;
-select pg_temp.first_login() as app_password;
-commit;
+select * from pg_temp.prepare_shop();
