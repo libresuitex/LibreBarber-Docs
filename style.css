@@ -939,3 +939,8 @@ header nav a[href='#help'] {
     font-size: 12px;
   }
 }
+li a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -56,8 +56,8 @@ const database = step(
   'Supabase keeps the schedule, manages sign in and stores private payment images.',
   [
     'Sign in to Supabase with a business email you control. Choose <b>New project</b> and select your organization.',
-    'Give it a clear name. Choose a nearby region and save the generated database password in a password manager.',
-    'Wait for the project to be ready. Open <b>Connect</b> and find the project reference and the host under <b>Transaction pooler</b>. Keep this tab open.',
+    'Name the project after your shop. Pick a nearby region. Generate a database password, save it privately and select <b>Create new project</b>.',
+    'When the project is ready, open <b>Connect → Transaction pooler</b>. Keep this tab open. You will need the address later.',
   ],
   'You are looking at a new, empty project dedicated to this shop.',
   [
@@ -70,9 +70,9 @@ const auth = step(
   'Tell Supabase exactly where to return people after they confirm an email.',
   [
     'In Supabase open <b>Authentication → URL Configuration</b>. Set Site URL to your exact public HTTPS address with no final slash.',
-    'Under Redirect URLs add that address twice, once with <code>/account</code> and once with <code>/staff/login</code> at the end.',
+    'Under <b>Redirect URLs</b>, add two entries. Append <code>/account</code> to your site address for the first and <code>/staff/login</code> for the second. Save both.',
     'Enable email sign in and email confirmation. In <b>Email Templates</b>, replace the bodies of Confirm signup and Reset password with the matching files below. Save each one.',
-    'Use a project team member’s address for initial tests. Before inviting anyone else, connect a custom SMTP service for outgoing mail and test both messages.',
+    'Use the email listed on your Supabase team for the owner test. Before inviting anyone else, connect a custom SMTP service for outgoing mail and test both messages.',
   ],
   'The address matches your site and both email templates have been saved.',
   [
@@ -87,8 +87,8 @@ const verify = step(
   'Make sure the website can reach the shop before adding any real details.',
   [
     'Open the public site in another tab. Check that the homepage loads with reservations paused.',
-    'Use the installation check below. Then open <b>/health/ready</b> on your site. A working server returns HTTP 204 with no content. An error page or 503 means the database or settings need attention.',
-    'Visit <b>/account</b>. Register with the owner’s email and follow the confirmation email. Use your own Supabase team email if custom mail is still off.',
+    'Enter your homepage below and select <b>Check site</b>. This checks the icon only. Choose <b>Check readiness</b> next. A healthy server returns 204, so the browser may show nothing. If you see 503, open Help.',
+    'On your site, choose <b>My bookings → Create account</b>. Use the owner’s Supabase team email, open the confirmation message and sign in.',
   ],
   'The shop is reachable and your verified account can sign in. Keep bookings and payments disabled.',
   [['Open troubleshooting', '#help']],
@@ -114,7 +114,7 @@ const keys = step(
   'These values connect your website to your database. Keep them in your host’s private settings.',
   [
     'In Netlify open <b>Project configuration → Environment variables</b>. Add each key below separately, without quotes. Choose the production context and include Functions. Keep private values out of previews and public builds.',
-    'For <b>DATABASE_URL</b>, take the transaction pooler address from Supabase Connect. Use the restricted login below with the password from the setup script. Replace all three placeholders in your private settings.',
+    'For <b>DATABASE_URL</b>, take the transaction pooler address from Supabase Connect. In the example below, replace <code>PROJECT_REF</code> with the part after <code>postgres.</code> in the username. Replace <code>POOLER_HOST</code> with the hostname between <code>@</code> and <code>:6543</code>. Replace <code>APP_PASSWORD</code> with the result from the setup script.',
     'In Supabase <b>Project Settings → API Keys</b>, use the publishable key and the server secret key in the two indicated fields. Find the project URL in Connect.',
     'Use two different random secrets. Leave the live switches off. Save, then start a new production deploy from the Deploys tab so the changes take effect.',
   ],
@@ -128,34 +128,31 @@ const keys = step(
 paths.online.steps = [
   step(
     'Get ready',
-    'You’ll use three accounts. All three should belong to you or your business.',
+    'Use a computer and an email address you control. Already have an account with a service? Sign in and skip its registration.',
     [
-      'Use a computer and a password manager. Create a GitHub account to keep your copy of LibreBarber.',
-      'Create a Netlify account for the website and a Supabase account for bookings and sign in. Use the same business email where practical.',
-      'Check current plan limits before agreeing to charges. Low usage may fit free allowances. Custom domains, email, backups and extra traffic can cost money. To try the system without any hosting bill, choose the local demo.',
+      '<a href="https://github.com/" target="_blank" rel="noopener">Open GitHub ↗</a> and choose <b>Sign up</b>. Confirm your email. GitHub keeps your copy of LibreBarber.',
+      '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Sign up for Netlify ↗</a>. Choose <b>Continue with GitHub</b> and review the access request. Netlify runs your website.',
+      '<a href="https://supabase.com/dashboard/sign-up" target="_blank" rel="noopener">Sign up for Supabase ↗</a>. You can use GitHub or an email address. Supabase stores bookings and manages sign in.',
     ],
-    'You can sign in to GitHub, Netlify and Supabase.',
+    'You can sign in to all three services. Check their free limits before adding a card. Email, backups and extra traffic can cost money.',
     [
-      [
-        'Create a GitHub account',
-        'https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github',
-      ],
       ['Netlify plans', 'https://www.netlify.com/pricing/'],
       ['Supabase plans', 'https://supabase.com/pricing'],
+      ['Try a local demo instead', '#local/1'],
     ],
   ),
   step(
     'Copy LibreBarber',
-    'Your copy lets you decide when the shop receives updates.',
+    'GitHub calls your own copy a fork. Copy the booking app, not the documentation.',
     [
-      'Open the LibreBarber repository. Choose <b>Fork → Create a new fork</b> and select your own GitHub account.',
+      'Sign in to GitHub and select <b>Create your fork</b> below. On the form, choose your account under <b>Owner</b>.',
       'Keep the main branch and select <b>Create fork</b>. A public fork is visible to everyone. Never put passwords in it.',
       'Look for your account name above the files. Find <code>netlify.toml</code>. This guide covers revision <code>487cb1f</code>. If your copy is newer, review migration changes before continuing.',
     ],
     'The repository address begins with your GitHub username and ends in librebarber.',
     [
       ['Create your fork', app + '/fork'],
-      ['Reviewed source', source],
+      ['View the original app', app],
     ],
   ),
   database,
@@ -163,9 +160,9 @@ paths.online.steps = [
     'Prepare the database',
     'This step creates the shop tables and a restricted login for LibreBarber. Only use a brand new Supabase project.',
     [
-      'Open <b>SQL Editor → New query</b> in Supabase. Check the project name. Read the setup script below before running it.',
+      'Open <b>SQL Editor → New query</b> in Supabase. Check the project name. Use <b>Copy</b> next to Database setup SQL below.',
       'Paste the full setup script into the empty editor. Click <b>Run</b> once. It applies all 26 database changes in order.',
-      'Save the returned <code>app_password</code> immediately in your password manager. Use it only for the app. If the script reports an error, stop and read the help guide.',
+      'Save <code>app_password</code> from Results immediately. It is separate from your database password. If it is missing, stop and open Help. Never run this script twice.',
       'Check <b>Storage</b> for a private bucket named <code>merchant-private</code>. Keep it private. Never add the <code>uc</code> database schema to exposed schemas.',
     ],
     'The query returned a password and you saved it privately. The bucket is private.',
@@ -181,7 +178,7 @@ paths.online.steps = [
     [
       'Sign in to Netlify. Choose <b>Add new project → Import an existing project</b> or use the link below. Choose GitHub and allow access to your fork.',
       'Select your copy of LibreBarber, branch <code>main</code>. Keep the included build settings. The build runs <code>npm run build</code> with Node 24 and publishes <code>.next</code>. Do not upload the ZIP as a static site.',
-      'Choose the site name and deploy. Copy the resulting address, such as <code>https://myshop.netlify.app</code>. Keep it private during setup. Until settings are added, the app may report a configuration error.',
+      'Choose a site name and deploy. Copy your own address ending in <code>.netlify.app</code>. Anyone with the address may see the site. Leave bookings off. A settings error is expected until the next step.',
     ],
     'You have a site address beginning with https:// and access to Project configuration.',
     [
@@ -199,7 +196,7 @@ const download = step(
   'Get the files',
   'Use a computer with Node.js 24. A ZIP file is a packed folder. Extract it before opening anything inside.',
   [
-    'Install Node.js 24 for your computer. Keep the default settings. Use Windows x64, macOS or Linux.',
+    'Open <b>Get Node 24</b>. Select a version starting with <b>v24.</b> On Windows, scroll to the prebuilt downloads and choose <b>Windows Installer (.msi)</b> for x64. On a Mac use the .pkg installer. On Linux follow the instructions for your distribution.',
     'Download the LibreBarber ZIP below. On Windows, right click it and choose <b>Extract All</b>. On Mac, double click it. On Linux, choose Extract.',
     'Open the extracted folder until you see <code>package.json</code>. On Windows click the folder address bar, type <code>cmd</code> and press Enter. On Mac or Linux open Terminal, type <code>cd </code> with a space, drag the folder into Terminal and press Enter.',
   ],
@@ -228,9 +225,10 @@ paths.local.steps = [
     'Try a reservation',
     'All accounts use fictional records. Use the demo password <code>LibreBarber!2026</code> for a fresh installation.',
     [
-      'Open Customer account and sign in as <code>customer@example.test</code>. Choose Book a cut, a service and a time. Use fictional contact details.',
-      'Choose <b>Request without a deposit → Send request</b>. Open a private browser window at <code>http://127.0.0.1:3000/staff/login</code> and sign in as <code>owner@example.test</code>.',
-      'Open <b>Requests & deposits</b> and approve the request. Refresh My bookings in the first window. No payment or email is sent.',
+      'Open <b>Customer account</b> and sign in as <code>customer@example.test</code>. Choose <b>Book a cut</b>, a haircut, then <b>See available times</b>. Pick a time and continue.',
+      'Enter a sample name and phone number. Select <b>Request without a deposit → Send request</b>. Leave the <b>Awaiting approval</b> page open.',
+      'Open <b>Staff sign in</b> in a private window and use <code>owner@example.test</code>. Under <b>Requests & deposits</b>, find your sample name and time, then select <b>Approve request</b>.',
+      'Refresh the original customer window. Look for <b>You’re booked!</b> No money changes hands.',
     ],
     'The customer sees a confirmed booking. Sample payments never move real money.',
     [
@@ -269,7 +267,7 @@ const dockerStart = step(
   'Docker runs the website and database in separate packages called containers. Install Docker with Compose v2 and start it first.',
   [
     'Use a new folder. Run the first two commands to download dependencies and generate settings. Leave the two generated files private.',
-    'Open <code>.env.host</code> in a text editor. Set SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY with the project URL, publishable key and server secret. Use a Supabase host reachable from inside Docker. Keep live switches off.',
+    'In <code>.env.host</code>, set SUPABASE_URL to the project URL, SUPABASE_ANON_KEY to the publishable key and SUPABASE_SERVICE_ROLE_KEY to the secret key. Use a Supabase host reachable from inside Docker. Keep live switches off.',
     'Save it. Run the other commands in order. The provider check creates a private bucket if missing, then uploads and removes a test image. Stop if any command fails.',
     'Review the planned database changes before running migrate. Wait until the app and database are healthy.',
   ],
