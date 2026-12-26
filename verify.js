@@ -17,6 +17,17 @@ function verification() {
  <p class="hint">Use the homepage only. No private links or passwords. The browser requests your shop icon directly.</p>
  <div class="inline"><input id="site" type="url" autocomplete="off" spellcheck="false" placeholder="https://myshop.netlify.app"><button class="primary" id="inspect">Check site</button></div>
  <p role="status" id="result"></p><div id="dest"></div>
+ ${
+   location.hash.startsWith('#online/8')
+     ? `<details id="origin-help"><summary>Invalid request origin?</summary>
+ <ol><li>Type the public homepage above and click <b>Check site</b>. Use your main site, never a deploy preview.
+ <div id="origin-value" hidden><b>Expected APP_ORIGIN</b><div class="command"><code></code><button data-copy>Copy</button></div></div></li>
+ <li>In Netlify, open your project’s <b>Environment variables</b>. Click <b>APP_ORIGIN → Options → Edit</b>.</li>
+ <li>Set <b>Production</b> to the exact address shown here. No final slash, quotes or <b>/account</b>. Include <b>Functions</b> and save.</li>
+ <li>Choose <b>Deploys → Trigger deploy → Deploy project</b>. Once published, reload your account page.</li></ol>
+ <p>The site check cannot see Netlify settings. If the error remains, check the active deploy and its Functions settings.</p></details>`
+     : ''
+ }
  <details><summary>Check the database automatically</summary><p>Browsers limit what one website can read from another. For an exact pass or fail, download this read only checker on a computer with Node.js 24. In the download folder, run the command below and enter your public shop address.</p>
  <a class="link" href="check.mjs" download>${icon('DownloadSimple')} Download checker</a>${commands('node check.mjs')}
  <p>Look for four PASS lines. This checks the server, database settings, app details and icon. It cannot confirm payments, email delivery or account access.</p></details></section>`
@@ -26,6 +37,14 @@ for (const name of ['startLocal', 'operator']) {
   const original = tools[name]
   tools[name] = () => original() + verification()
 }
+main.addEventListener('input', (e) => {
+  if (e.target.id === 'site') {
+    const box = document.getElementById('origin-value')
+    if (box) box.hidden = true
+    document.getElementById('dest').replaceChildren()
+    document.getElementById('result').textContent = ''
+  }
+})
 main.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'site') document.getElementById('inspect').click()
 })
@@ -35,13 +54,22 @@ main.addEventListener('click', async (e) => {
   const output = document.getElementById('result'),
     dest = document.getElementById('dest')
   dest.replaceChildren()
+  const input = document.getElementById('site')
+  const entered = input.value
   let origin
   try {
-    origin = publicAddress(document.getElementById('site').value)
+    origin = publicAddress(entered)
   } catch {
     output.textContent =
       'Use the public HTTPS homepage or http://127.0.0.1:3000 for a demo. Remove paths, passwords and private links.'
     return
+  }
+  const box = document.getElementById('origin-value')
+  if (box) {
+    box.querySelector('code').textContent = origin
+    box.querySelector('button').textContent = 'Copy'
+    box.querySelector('textarea')?.remove()
+    box.hidden = false
   }
   output.textContent = 'Checking the public icon…'
   button.disabled = true
@@ -58,6 +86,7 @@ main.addEventListener('click', async (e) => {
     img.src = origin + '/app-icon/192?check=' + Date.now()
   })
   button.disabled = false
+  if (document.getElementById('inspect') !== button || input.value !== entered) return
   output.textContent = success
     ? 'Shop icon found. Check database readiness and sign in separately.'
     : 'The shop icon could not be verified. Check the URL, site access and latest deploy. Try the downloaded checker if your browser blocks the request.'

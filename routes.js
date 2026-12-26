@@ -83,7 +83,7 @@ const verify = step(
     'Open your shop. Check that bookings are paused.',
     'Here, paste the homepage address and click <b>Check site</b>. This checks the icon.',
     'Click <b>Check readiness</b>. A blank tab can be normal. For 503, stop and open Help.',
-    'Back here, click <b>Sign in</b>. On your shop, click <b>Create account</b>.',
+    'Back here, click <b>Sign in</b>. For <b>Invalid request origin</b>, see Help. Otherwise click <b>Create account</b>.',
     'Register with the email on your Supabase team.',
     'In your inbox, click <b>Confirm email address</b> or <b>Confirm your account</b>.',
     'Return to your shop’s <code>/account</code> page. Sign in with the email and password you just registered.',

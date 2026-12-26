@@ -1,6 +1,6 @@
 const fields = [
   ['APP_MODE', 'production'],
-  ['APP_ORIGIN', 'Your site URL without a final slash'],
+  ['APP_ORIGIN', 'The exact public homepage, including https://. No final slash or /account.'],
   [
     'DATABASE_URL',
     'postgresql://urban_runtime.PROJECT_REF:APP_PASSWORD@POOLER_HOST:6543/postgres?sslmode=require',

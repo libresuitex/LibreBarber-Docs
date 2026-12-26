@@ -127,7 +127,7 @@ async function checkBrowser(engine, url) {
       assert.deepEqual(Buffer.from(await res.arrayBuffer()), await readFile(path))
     }
     assert.ok(files.has('LibreBarber-Manual.pdf'))
-    assert.equal(await page.locator('.issue').count(), 14)
+    assert.equal(await page.locator('.issue').count(), 15)
     await page.fill('#search', 'P0001')
     assert.equal(await page.locator('.issue').count(), 1)
     await page.fill('#search', 'RLS')
@@ -390,6 +390,12 @@ async function checkBrowser(engine, url) {
     await page.press('#site', 'Enter')
     await page.waitForSelector('#dest a')
     assert.equal(await page.locator('#dest a').count(), 3)
+    await page.click('#origin-help summary')
+    assert.equal(await page.innerText('#origin-value code'), 'https://shop.example.test')
+    await page.click('#origin-value button')
+    await page.waitForFunction(() => window.copied === 'https://shop.example.test')
+    await page.fill('#site', 'https://shop.example.test/account')
+    assert.equal(await page.isVisible('#origin-value'), false)
     await page.click('article a[href="#help"]')
     await page.waitForSelector('#search')
     await page.addInitScript(() =>

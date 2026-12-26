@@ -1,5 +1,10 @@
 const issues = [
   [
+    'Invalid request origin on the account page',
+    'Check APP_ORIGIN in your host’s production settings. Use the exact homepage starting with https:// and no trailing slash or /account. Include Functions on Netlify. Save, redeploy and reload the account page. Leave Supabase unchanged.',
+    'online/8',
+  ],
+  [
     'Windows says npm is not recognized',
     'Install Node.js 24. Close the command window and open a fresh Command Prompt in the folder with package.json. Run node --version. If PowerShell blocks scripts, use Command Prompt instead.',
     'local/1',
