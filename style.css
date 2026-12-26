@@ -501,3 +501,37 @@ dd {
     padding: 8px 4px;
   }
 }
+.command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  background: var(--ink);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 12px;
+  margin: 8px 0;
+}
+.command code {
+  background: none;
+  color: white;
+  white-space: pre-wrap;
+  padding: 0;
+  min-width: 0;
+}
+.command button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
+  min-height: 44px;
+  flex: none;
+  font-size: 14px;
+}
+.command svg {
+  width: 16px;
+}
+textarea {
+  width: 100%;
+  min-height: 120px;
+}

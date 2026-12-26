@@ -192,3 +192,59 @@ paths.online.steps = [
   verify,
   owner,
 ]
+const download = step(
+  'Get the files',
+  'Use a computer with Node.js 24. A ZIP file is a packed folder. Extract it before opening anything inside.',
+  [
+    'Install Node.js 24 for your computer. Keep the default settings. Use Windows x64, macOS or Linux.',
+    'Download the LibreBarber ZIP below. On Windows, right click it and choose <b>Extract All</b>. On Mac, double click it. On Linux, choose Extract.',
+    'Open the extracted folder until you see <code>package.json</code>. On Windows click the folder address bar, type <code>cmd</code> and press Enter. On Mac or Linux open Terminal, type <code>cd </code> with a space, drag the folder into Terminal and press Enter.',
+  ],
+  'The command window is open in the folder containing package.json.',
+  [
+    ['Get Node 24', 'https://nodejs.org/en/download'],
+    ['Download app ZIP', zip],
+  ],
+  'download',
+)
+paths.local.steps = [
+  download,
+  step(
+    'Start your demo',
+    'Run these lines one at a time. Copy the first line into the command window, press Enter and wait for it to finish. Then repeat with the second line.',
+    [
+      'The first line downloads the app’s required tools. An internet connection is needed.',
+      'The second starts a sample shop and its own database. Leave this window open. The first start can take a few minutes.',
+      'Open the demo link on this same computer when the window says Ready. Never put this sample site on the public internet.',
+    ],
+    'You see the LibreBarber homepage. If you get an error, keep the window open and check Help.',
+    [['Open demo', 'http://127.0.0.1:3000']],
+    'startLocal',
+  ),
+  step(
+    'Try a reservation',
+    'All accounts use fictional records. Use the demo password <code>LibreBarber!2026</code> for a fresh installation.',
+    [
+      'Open Customer account and sign in as <code>customer@example.test</code>. Choose Book a cut, a service and a time. Use fictional contact details.',
+      'Choose <b>Request without a deposit → Send request</b>. Open a private browser window at <code>http://127.0.0.1:3000/staff/login</code> and sign in as <code>owner@example.test</code>.',
+      'Open <b>Requests & deposits</b> and approve the request. Refresh My bookings in the first window. No payment or email is sent.',
+    ],
+    'The customer sees a confirmed booking. Sample payments never move real money.',
+    [
+      ['Customer account', 'http://127.0.0.1:3000/account'],
+      ['Staff sign in', 'http://127.0.0.1:3000/staff/login'],
+    ],
+    'demo',
+  ),
+  step(
+    'Stop and return',
+    'The sample shop stays on your computer. It is for testing only.',
+    [
+      'In the command window, hold Ctrl and press C. If asked to end the job, type Y and press Enter.',
+      'To return, reopen the same extracted folder and run <code>npm run dev</code>. Reuse the original folder to keep the demo records.',
+      'For a real shop, start a separate installation using the online path. Never copy demo accounts or settings into a live shop.',
+    ],
+    'You can stop and restart the demo without creating a new copy.',
+    [['Online guide', '#online/1']],
+  ),
+]
