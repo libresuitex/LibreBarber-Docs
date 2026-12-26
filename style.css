@@ -630,3 +630,44 @@ figcaption {
   font-size: 14px;
   margin-bottom: 16px;
 }
+.probe {
+  margin-block: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.probe h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+label,
+summary {
+  font-weight: 700;
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.inline {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+input {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 220px;
+  border: 1px solid #929db7;
+  padding: 12px;
+  border-radius: 12px;
+}
+#result {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

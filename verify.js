@@ -1,0 +1,79 @@
+function publicAddress(text) {
+  const u = new URL(text)
+  const local = ['localhost', '127.0.0.1'].includes(u.hostname) && u.port === '3000'
+  if (
+    !((u.protocol === 'https:' && !u.port) || (local && u.protocol === 'http:')) ||
+    u.username ||
+    u.password ||
+    u.pathname !== '/' ||
+    u.search ||
+    u.hash
+  )
+    throw Error()
+  return u.origin
+}
+function verification() {
+  return `<section class="probe"><h2>Check your site</h2><label for="site">Public shop address</label>
+ <p class="hint">Use the homepage only. No private links or passwords. The browser requests your shop icon directly.</p>
+ <div class="inline"><input id="site" type="url" autocomplete="off" spellcheck="false" placeholder="https://myshop.netlify.app"><button class="primary" id="inspect">Check site</button></div>
+ <p role="status" id="result"></p><div id="dest"></div>
+ <details><summary>Check the database automatically</summary><p>Browsers limit what one website can read from another. For an exact pass or fail, download this read only checker on a computer with Node.js 24. In the download folder, run the command below and enter your public shop address.</p>
+ <a class="link" href="check.mjs" download>${icon('DownloadSimple')} Download checker</a>${commands('node check.mjs')}
+ <p>Look for four PASS lines. This checks the server, database settings, app details and icon. It cannot confirm payments, email delivery or account access.</p></details></section>`
+}
+tools.verify = verification
+for (const name of ['startLocal', 'operator']) {
+  const original = tools[name]
+  tools[name] = () => original() + verification()
+}
+main.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.id === 'site') document.getElementById('inspect').click()
+})
+main.addEventListener('click', async (e) => {
+  const button = e.target.closest('#inspect')
+  if (!button) return
+  const output = document.getElementById('result'),
+    dest = document.getElementById('dest')
+  dest.replaceChildren()
+  let origin
+  try {
+    origin = publicAddress(document.getElementById('site').value)
+  } catch {
+    output.textContent =
+      'Use the public HTTPS homepage or http://127.0.0.1:3000 for a demo. Remove paths, passwords and private links.'
+    return
+  }
+  output.textContent = 'Checking the public icon…'
+  button.disabled = true
+  const img = new Image()
+  img.referrerPolicy = 'no-referrer'
+  const success = await new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), 10000)
+    const finish = (value) => {
+      clearTimeout(timer)
+      resolve(value)
+    }
+    img.onload = () => finish(img.naturalWidth === 192 && img.naturalHeight === 192)
+    img.onerror = () => finish(false)
+    img.src = origin + '/app-icon/192?check=' + Date.now()
+  })
+  button.disabled = false
+  output.textContent = success
+    ? 'Shop icon found. Check database readiness and sign in separately.'
+    : 'The shop icon could not be verified. Check the URL, site access and latest deploy. Try the downloaded checker if your browser blocks the request.'
+  if (success) {
+    for (const [label, path] of [
+      ['Open shop', '/'],
+      ['Check readiness', '/health/ready'],
+      ['Sign in', '/account'],
+    ]) {
+      const a = document.createElement('a')
+      a.href = origin + path
+      a.target = '_blank'
+      a.rel = 'noopener noreferrer'
+      a.textContent = label + ' ↗'
+      a.className = 'link'
+      dest.append(a)
+    }
+  }
+})
