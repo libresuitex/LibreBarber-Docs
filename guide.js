@@ -83,7 +83,7 @@ function guide(id, i) {
   const step = steps[i]
   if (!step) return home()
   return `<div class="layout"><aside><a class="back" href="#start">${icon('ArrowLeft')} All guides</a><h2>${path.name}</h2>
- <nav aria-label="Installation steps">${steps.map((s, n) => `<a href="#${id}/${n + 1}" ${n === i ? 'aria-current="step"' : ''}><span>${n + 1}</span>${s.title}</a>`).join('')}</nav></aside>
+ <nav aria-label="Installation steps">${steps.map((s, n) => `<a href="#${id}/${n + 1}" ${n === i ? 'aria-current="step"' : ''}><span>${n + 1}</span> ${s.title}</a>`).join('')}</nav></aside>
 <article><div class="eyebrow">Step ${i + 1} of ${steps.length}</div><h1>${step.title}</h1>
 <p class="lead">${step.body}</p>${hooks.step(step, id, i)}${(step.links || []).map(([label, url]) => link(label, url)).join('')}
 ${hooks.extra(step, id, i)}

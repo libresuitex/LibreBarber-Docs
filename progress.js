@@ -69,7 +69,7 @@ hooks.open = (id, i) => {
       const done = r.done.includes(n)
       a.querySelector('span').innerHTML = done ? icon('Check') : String(n + 1)
       a.classList.toggle('done', done)
-      a.setAttribute('aria-label', `Step ${n + 1}. ${p.steps[n].title}${done ? ', completed' : ''}`)
+      a.setAttribute('aria-label', `Step ${n + 1} ${p.steps[n].title}${done ? ', completed' : ''}`)
     })
     const marked = r.done.includes(i)
     toggle.setAttribute('aria-pressed', marked)

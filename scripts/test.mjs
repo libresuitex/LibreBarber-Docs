@@ -85,6 +85,11 @@ async function checkBrowser(engine, url) {
         const info = await page.evaluate(async (hash) => {
           history.replaceState(null, '', '#' + hash)
           render()
+          for (const item of document.querySelectorAll('aside nav a')) {
+            if (!item.getAttribute('aria-label')?.includes(item.textContent.trim())) {
+              throw Error('Step label does not include the visible number and title on ' + hash)
+            }
+          }
           await Promise.all(Array.from(document.images, (img) => img.decode()))
           await document.fonts.ready
           return {
