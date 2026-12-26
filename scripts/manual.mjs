@@ -70,7 +70,7 @@ try {
       )
     }
     html.unshift(
-      `<section class="cover" id="contents"><img width="310" src="assets/handbook.svg" alt=""><div class="eyebrow">LibreSuiteX · LibreBarber 487cb1f</div><h1>Installation manual</h1><p class="lead">Choose one path. Use the links for the latest provider screens, setup files and tools.</p>${toc}<div class="check"><p>Keep private keys in your password manager. Never write passwords on a shared copy of this guide.</p></div><a href="${live}">libresuitex.github.io/LibreBarber-Docs/</a></section>`,
+      `<section class="cover" id="contents"><img width="310" src="assets/handbook.svg" alt=""><div class="eyebrow">LibreSuiteX · LibreBarber 1fb1a72</div><h1>Installation manual</h1><p class="lead">Choose one path. Use the links for the latest provider screens, setup files and tools.</p>${toc}<div class="check"><p>Keep private keys in your password manager. Never write passwords on a shared copy of this guide.</p></div><a href="${live}">libresuitex.github.io/LibreBarber-Docs/</a></section>`,
     )
     document.title = 'LibreBarber installation manual'
     document.body.innerHTML = html

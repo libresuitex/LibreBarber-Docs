@@ -37,7 +37,7 @@ const paths = {
   },
 }
 
-const ref = '487cb1f4fb3d3ea828c9c4ccd89121300421ab87'
+const ref = '1fb1a721474ef2e78a89c60d7b5cb570a4014214'
 const source = app + '/tree/' + ref
 const zip = app + '/archive/' + ref + '.zip'
 const supa = 'https://supabase.com/dashboard'
@@ -100,7 +100,7 @@ const owner = step(
   [
     'Open <b>Authentication → Users</b> in Supabase. Find the account you just confirmed. Check the email carefully, then copy its User UID.',
     'In the private Supabase SQL Editor, open a new query. Paste the owner script and replace only <code>YOUR_VERIFIED_USER_ID</code> with your UID. Keep the quotes. Run once.',
-    'Open your site at <b>/staff/login</b>. Sign in with that email and password. Choose <b>Settings → Set up your shop</b> to begin your shop profile.',
+    'Open your site at <b>/staff/login</b>. Sign in with that email and password. Follow the welcome screen. To reopen it, choose <b>Settings → Open guided setup</b>.',
   ],
   'You can open Settings as Owner. Your installation is complete. Review staff access, backups and payment policies before opening reservations.',
   [
@@ -147,7 +147,7 @@ paths.online.steps = [
     [
       'Sign in to GitHub and select <b>Create your fork</b> below. On the form, choose your account under <b>Owner</b>.',
       'Keep the main branch and select <b>Create fork</b>. A public fork is visible to everyone. Never put passwords in it.',
-      'Look for your account name above the files. Find <code>netlify.toml</code>. This guide covers revision <code>487cb1f</code>. If your copy is newer, review migration changes before continuing.',
+      'Look for your account name above the files. Find <code>netlify.toml</code>. This guide covers revision <code>1fb1a72</code>. If your copy is newer, review migration changes before continuing.',
     ],
     'The repository address begins with your GitHub username and ends in librebarber.',
     [
@@ -158,16 +158,15 @@ paths.online.steps = [
   database,
   step(
     'Prepare the database',
-    'This step creates the shop tables and a restricted login for LibreBarber. Only use a brand new Supabase project.',
+    'Check your project first, even if you saw “Existing installation detected” (P0001). This check leaves your shop and passwords unchanged.',
     [
-      'Open <b>SQL Editor → New query</b> in Supabase. Check the project name. Use <b>Copy</b> next to Database setup SQL below.',
-      'Paste the full setup script into the empty editor. Click <b>Run</b> once. It applies all 26 database changes in order.',
-      'Save <code>app_password</code> from Results immediately. It is separate from your database password. If it is missing, stop and open Help. Never run this script twice.',
-      'Check <b>Storage</b> for a private bucket named <code>merchant-private</code>. Keep it private. Never add the <code>uc</code> database schema to exposed schemas.',
+      'In Supabase, check the project name. Open <b>SQL Editor</b> and click <b>+</b> for a blank query. Leave your old query alone.',
+      'Click <b>Copy</b> beside <b>Check database</b> below. Paste into the blank query. Click <b>Run</b> with no text selected.',
+      'Look under <b>Results → status</b>. Open the matching result below. Use a separate blank query for each script.',
     ],
-    'The query returned a password and you saved it privately. The bucket is private.',
+    'You saved app_password privately and Storage shows merchant-private as private. Keep the uc schema private. Continue to Step 5.',
     [
-      ['Open SQL Editor', supa],
+      ['Open Supabase', supa],
       ['View migrations', source + '/supabase/migrations'],
     ],
     'sql',
@@ -342,7 +341,7 @@ paths.other.steps = [
     ],
   ),
   database,
-  paths.online.steps[3],
+  { ...paths.online.steps[3], check: paths.online.steps[3].check.replace('Step 5', 'Step 4') },
   {
     ...keys,
     tasks: [

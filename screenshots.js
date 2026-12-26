@@ -24,7 +24,7 @@ const screens = {
   ],
   setup: [
     'Database setup file',
-    'If you opened setup.sql on GitHub, use the copy icon next to Raw to get the entire file.',
+    'Use setup.sql only after NEW PROJECT. Copy the current file from this guide. The picture shows an earlier version.',
   ],
   netproject: [
     'Netlify project address',

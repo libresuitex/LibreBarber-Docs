@@ -20,14 +20,19 @@ const issues = [
     'docker/3',
   ],
   [
-    'The SQL editor reports an existing installation or duplicate role',
-    'Stop. Do not delete tables or run the setup script again. Verify the project name and whether an earlier installation succeeded. For an existing shop use its original migration process after a backup. For a practice shop use an empty project.',
+    'P0001 · Existing installation detected. Nothing was changed.',
+    'Do not delete tables. Open Step 4 and run Check database in a new query. ALREADY PREPARED means you can skip setup. CHECK PROJECT means stop and verify the project.',
     'online/4',
   ],
   [
-    'I lost the app password',
-    'Do not rerun the setup script. If your host already has the connection string, check its private settings. Otherwise ask your database administrator to rotate the urban_runtime password and update DATABASE_URL before restarting the app.',
-    'online/6',
+    'Should I run with or without RLS?',
+    'For the complete LibreBarber setup file, choose Run without RLS. The file enables row level security itself. If you already chose Run and enable RLS, run Check database first. Leave RLS enabled.',
+    'online/4',
+  ],
+  [
+    'I lost the app password (app_password)',
+    'Check your password manager or the original Results tab. Before connecting a host, follow ALREADY PREPARED in Step 4. If already connected, keep the current DATABASE_URL private and ask your administrator for help.',
+    'online/4',
   ],
   [
     'Netlify build failed or shows 404',

@@ -16,6 +16,8 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 
 **New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. The guide remembers step numbers in this browser.
 
+**Seeing “Existing installation detected”?** [Check your database in Step 4](https://libresuitex.github.io/LibreBarber-Docs/#online/4) before running any more setup commands. The check leaves your data and passwords unchanged.
+
 Use the database setup file **only on a fresh Supabase project**. Keep passwords, keys and customer details out of this guide and GitHub. Once you can sign in as the owner, [set up your shop](https://github.com/libresuitex/librebarber/blob/main/docs/shop-setup.md). Keep bookings and payments paused until you finish your launch checks.
 
 ## Contribute
@@ -31,6 +33,6 @@ npm run manual
 npm test
 ```
 
-The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 487cb1f](https://github.com/libresuitex/librebarber/tree/487cb1f4fb3d3ea828c9c4ccd89121300421ab87). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. [Screenshot sources](SCREENSHOTS.md) include public signup pages, provider documentation and a sample shop.
+The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 1fb1a72](https://github.com/libresuitex/librebarber/tree/1fb1a721474ef2e78a89c60d7b5cb570a4014214). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. [Screenshot sources](SCREENSHOTS.md) include public signup pages, provider documentation and a sample shop.
 
 [MIT license](LICENSE) · [Manrope](assets/manrope-license.txt) · [Phosphor](assets/phosphor-license.txt)
