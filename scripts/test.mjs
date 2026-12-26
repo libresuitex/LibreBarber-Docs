@@ -56,6 +56,17 @@ async function checkBrowser(engine, url) {
       Object.entries(paths).flatMap(([id, p]) => p.steps.map((s, i) => [id + '/' + (i + 1), s.title])),
     )
     assert.equal(steps.length, 33)
+    const captured = await page.evaluate(async () => {
+      const used = new Set(Object.values(walkthroughs).flat())
+      for (const id of used) {
+        const img = new Image()
+        img.src = 'assets/' + id + '.webp'
+        await img.decode()
+        if (!screens[id] || img.naturalWidth < 400) throw Error('Invalid screenshot ' + id)
+      }
+      return [...used]
+    })
+    assert.equal(captured.length, 26)
     const files = new Set()
     const hashes = new Set(['#start', '#main', '#help', ...steps.map(([hash]) => '#' + hash)])
     for (const width of [320, 390, 1280]) {
@@ -122,6 +133,25 @@ async function checkBrowser(engine, url) {
     await page.waitForSelector('.resume')
     assert.match(await page.innerText('.resume'), /4\/4/)
     await page.click('.path[href="#online/1"]')
+    await page.waitForSelector('article ol a')
+    assert.deepEqual(
+      await page.locator('article ol a').evaluateAll((links) => links.map((link) => link.href)),
+      [
+        'https://github.com/',
+        'https://app.netlify.com/signup',
+        'https://supabase.com/dashboard/sign-up',
+      ],
+    )
+    await page.click('article [data-action="next"]')
+    await page.click('article .shot-bar [data-action="expand"]')
+    assert.equal(await page.innerText('dialog .shot-caption strong'), 'Netlify')
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await page.innerText('dialog .shot-caption strong'), 'Supabase')
+    await page.click('dialog .shot-bar [data-action="zoom"]')
+    assert.equal(await page.locator('dialog .zoomed').count(), 1)
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('dialog', { state: 'hidden' })
+    assert.equal(await page.innerText('article .shot-caption strong'), 'Supabase')
     await page.click('aside a[href="#online/4"]')
     await page.click('[data-file]')
     await page.waitForFunction(() => window.copied?.includes('pg_temp.first_login'))

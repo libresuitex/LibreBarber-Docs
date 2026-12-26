@@ -12,6 +12,8 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 | Manage your own Linux server                | [Self-hosting](https://libresuitex.github.io/LibreBarber-Docs/#server/1)         |
 | Use a different web host                    | [Other Node.js hosts](https://libresuitex.github.io/LibreBarber-Docs/#other/1)   |
 
+**Follow along with screenshots.** Select **Enlarge** for a closer look. Use the arrows to view the next screen. The PDF collects all 26 screenshots at the back.
+
 **New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. The guide remembers step numbers in this browser.
 
 Use the database setup file **only on a fresh Supabase project**. Keep passwords, keys and customer details out of this guide and GitHub. Once you can sign in as the owner, [set up your shop](https://github.com/libresuitex/librebarber/blob/main/docs/shop-setup.md). Keep bookings and payments paused until you finish your launch checks.
@@ -29,6 +31,6 @@ npm run manual
 npm test
 ```
 
-The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 487cb1f](https://github.com/libresuitex/librebarber/tree/487cb1f4fb3d3ea828c9c4ccd89121300421ab87). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. Provider illustrations are simplified. App screenshots use sample data.
+The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 487cb1f](https://github.com/libresuitex/librebarber/tree/487cb1f4fb3d3ea828c9c4ccd89121300421ab87). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. [Screenshot sources](SCREENSHOTS.md) include public signup pages, provider documentation and a sample shop.
 
 [MIT license](LICENSE) · [Manrope](assets/manrope-license.txt) · [Phosphor](assets/phosphor-license.txt)

@@ -1,0 +1,203 @@
+// Source notes and provider licenses in SCREENSHOTS.md. Never capture an owner’s actual shop.
+const screens = {
+  gitfront: [
+    'GitHub',
+    'Choose Sign up at the top right. If you see your profile picture, you’re already signed in.',
+  ],
+  netlify: ['Netlify', 'Choose Continue with GitHub to use the account you just created.'],
+  supabase: ['Supabase', 'Use Continue with GitHub or register with your business email.'],
+  repo: [
+    'LibreBarber on GitHub',
+    'Check the name at the top left. Use Fork near the top right after signing in.',
+  ],
+  project: [
+    'New Supabase project',
+    'Choose a name and region. Save the database password privately. The example plan and region may differ.',
+  ],
+  pool: [
+    'Transaction pooler',
+    'Look for Transaction and port 6543. Use the host from your project. Never copy the example address.',
+  ],
+  editor: [
+    'Supabase SQL Editor',
+    'Look for the green Run button. Open a blank query and use the setup script from this guide, not the example query shown here.',
+  ],
+  setup: [
+    'Database setup file',
+    'If you opened setup.sql on GitHub, use the copy icon next to Raw to get the entire file.',
+  ],
+  netproject: [
+    'Netlify project address',
+    'After importing your GitHub copy, look for your own .netlify.app address. The example highlights where the address appears.',
+  ],
+  confirm: [
+    'Confirmation email',
+    'The file starts with LibreBarber and contains the confirmation link. Copy the entire template, including both lines.',
+  ],
+  home: [
+    'Demo homepage',
+    'Look for My bookings and Book a cut. The sample shop is open for practice. A new hosted shop starts paused.',
+  ],
+  account: [
+    'Customer sign in',
+    'Use Sign in for an existing account or Create account below the button to register.',
+  ],
+  register: [
+    'Create account',
+    'For a new hosted shop, use the owner’s email. Check your inbox for the confirmation link.',
+  ],
+  login: [
+    'Staff sign in',
+    'Use the staff page after granting owner access. The heading should say Staff sign-in.',
+  ],
+  dashboard: [
+    'Owner dashboard',
+    'Choose Settings near the bottom of the left menu. A new shop will have no appointments.',
+  ],
+  settings: [
+    'Shop settings',
+    'Open Set up your shop at the top. If you have already saved your profile, look for Edit business profile.',
+  ],
+  profile: [
+    'Shop details',
+    'This is where installation ends. Enter your own business details when you are ready.',
+  ],
+  win: [
+    'Windows installer',
+    'Select v24, then find Windows Installer (.msi) in the prebuilt downloads. You can skip the PowerShell example.',
+  ],
+  signed: [
+    'Customer account',
+    'After signing in as the demo customer, choose Book a cut in the site menu.',
+  ],
+  service: [
+    'Choose a haircut',
+    'Select Regular haircut and leave Any available barber selected. Choose See available times.',
+  ],
+  slot: ['Pick a time', 'Select an available time, then Continue. Dates and examples will vary.'],
+  request: ['Review the request', 'Choose Request without a deposit and scroll down to Send request.'],
+  pending: [
+    'Awaiting approval',
+    'Keep this window open. The slot is still available until a staff member approves your request.',
+  ],
+  approval: [
+    'Staff review',
+    'Match the name and time in Requests & deposits. Choose Approve request in the review panel.',
+  ],
+  confirmed: [
+    'Confirmed visit',
+    'Refresh the customer window. You’re booked! and the green check mean the reservation was approved.',
+  ],
+  agenda: [
+    'Staff agenda',
+    'When you restart the demo, sign in as staff and open Calendar to find your appointments.',
+  ],
+}
+const walkthroughs = {
+  'Get ready': ['gitfront', 'netlify', 'supabase'],
+  'Copy LibreBarber': ['repo'],
+  'Create a Supabase project': ['project', 'pool'],
+  'Prepare the database': ['editor', 'setup'],
+  'Connect Netlify': ['netproject'],
+  'Enter server settings': ['pool', 'netproject'],
+  'Set up sign in': ['confirm'],
+  'Check the installation': ['home', 'account', 'register'],
+  'Make yourself the owner': ['login', 'dashboard', 'settings', 'profile'],
+  'Get the files': ['win'],
+  'Start your demo': ['home'],
+  'Try a reservation': [
+    'account',
+    'signed',
+    'service',
+    'slot',
+    'request',
+    'pending',
+    'login',
+    'approval',
+    'confirmed',
+  ],
+  'Stop and return': ['agenda'],
+  'Create the first owner': ['account', 'register', 'login', 'dashboard', 'settings', 'profile'],
+  'Check your host': ['repo'],
+}
+function screenImage(id) {
+  return `<img src="assets/${id}.webp" alt="${screens[id][0]} screenshot. ${screens[id][1]}">`
+}
+function frame(ids, index, expanded = false) {
+  const id = ids[index]
+  const [name, note] = screens[id]
+  return `<div class="shot-bar">
+ <span>${icon('Browsers')} ${ids.length === 1 ? 'Screenshot' : 'Screen ' + (index + 1) + ' of ' + ids.length}</span>
+ ${expanded ? `<button data-action="zoom" aria-pressed="false">${icon('MagnifyingGlass')} Zoom</button><button data-action="close">${icon('X')} Close</button>` : `<button data-action="expand">${icon('MagnifyingGlass')} Enlarge</button>`}</div>
+ <div class="shot-body"><button data-action="${expanded ? 'zoom' : 'expand'}" aria-label="${expanded ? 'Toggle zoom' : 'Enlarge'} ${name}">${screenImage(id)}</button></div>
+ <div class="shot-caption">
+ ${ids.length > 1 ? `<button data-action="prev" aria-label="Previous screenshot">${icon('ArrowLeft')}<span>Previous</span></button>` : ''}
+ <div aria-live="polite" aria-atomic="true"><strong>${name}</strong>${note}</div>
+ ${ids.length > 1 ? `<button data-action="next" aria-label="Next screenshot"><span>Next</span>${icon('ArrowRight')}</button>` : ''}
+ </div>`
+}
+function walkthrough(title) {
+  const ids = walkthroughs[title]
+  return ids
+    ? `<section class="screens" aria-label="Screenshots for ${title}" data-title="${title}" data-index="0">${frame(ids, 0)}</section>`
+    : ''
+}
+const viewer = document.createElement('dialog')
+viewer.className = 'screens viewer'
+viewer.setAttribute('aria-label', 'Enlarged screenshots')
+document.body.append(viewer)
+viewer.addEventListener('close', () => viewer.replaceChildren())
+window.addEventListener('hashchange', () => viewer.close())
+function moveScreen(action) {
+  const panel = main.querySelector('.screens')
+  if (!panel || !panel.querySelector('[data-action="next"]')) return
+  const ids = walkthroughs[panel.dataset.title]
+  const previous = Number(panel.dataset.index)
+  const index = (previous + (action === 'next' ? 1 : -1) + ids.length) % ids.length
+  panel.dataset.index = index
+  for (const container of viewer.open ? [panel, viewer] : [panel]) {
+    const focused = container.contains(document.activeElement)
+    const replacement = document.createElement('div')
+    replacement.innerHTML = frame(ids, index, container === viewer)
+    // Keep navigation controls and the live region mounted for keyboard and screen reader users.
+    container.querySelector('.shot-caption div').innerHTML =
+      replacement.querySelector('.shot-caption div').innerHTML
+    container.querySelector('.shot-bar span').innerHTML =
+      replacement.querySelector('.shot-bar span').innerHTML
+    container.querySelector('.shot-body').replaceWith(replacement.querySelector('.shot-body'))
+    container.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false')
+    if (focused && !container.contains(document.activeElement))
+      container.querySelector('[data-action="' + action + '"]').focus({ preventScroll: true })
+  }
+}
+document.addEventListener('click', (e) => {
+  if (e.target === viewer) {
+    const rect = viewer.getBoundingClientRect()
+    if (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    )
+      viewer.close()
+  }
+  const action = e.target.closest('.screens [data-action]')?.dataset.action
+  if (action === 'expand') {
+    const panel = main.querySelector('.screens')
+    viewer.innerHTML = frame(walkthroughs[panel.dataset.title], Number(panel.dataset.index), true)
+    viewer.showModal()
+    viewer.querySelector('[data-action="close"]').focus()
+  } else if (action === 'close') viewer.close()
+  else if (action === 'zoom') {
+    const body = viewer.querySelector('.shot-body')
+    viewer.querySelector('[aria-pressed]').setAttribute('aria-pressed', body.classList.toggle('zoomed'))
+  } else if (action === 'prev' || action === 'next') moveScreen(action)
+})
+document.addEventListener('keydown', (e) => {
+  if (!e.target.closest('.screens') || e.altKey || e.ctrlKey || e.metaKey) return
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (viewer.querySelector('.zoomed')) return
+    e.preventDefault()
+    moveScreen(e.key === 'ArrowLeft' ? 'prev' : 'next')
+  }
+})

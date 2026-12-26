@@ -10,12 +10,18 @@ try {
     const live = 'https://libresuitex.github.io/LibreBarber-Docs/'
     const base = 'https://github.com/libresuitex/LibreBarber-Docs/blob/main/'
     const html = []
+    const images = Object.keys(screens)
+    const plate = (id) => 'screens-' + Math.floor(images.indexOf(id) / 2)
     let toc = ''
     for (const [id, path] of Object.entries(paths)) {
       toc += `<a class="contents" href="#${id}-0"><b>${path.name}</b>${html.length + 2}</a>`
       path.steps.forEach((s, i) => {
         const panel = document.createElement('div')
         panel.innerHTML = hooks.step(s)
+        const examples = walkthroughs[s.title]
+        if (examples)
+          panel.querySelector('.screens').outerHTML =
+            `<a class="visual-ref" href="#${plate(examples[0])}">See screenshots · ${screens[examples[0]][0]} ↗</a>`
         panel.querySelectorAll('button,.probe').forEach((el) => el.remove())
         if (s.tool === 'keys') {
           panel.querySelectorAll('.resource,.hint').forEach((el) => el.remove())
@@ -33,7 +39,6 @@ try {
           a.href = base + a.getAttribute('href')
           a.removeAttribute('download')
         })
-        panel.querySelectorAll('.photo a').forEach((a) => (a.href = live + a.getAttribute('href')))
         html.push(
           `<section id="${id}-${i}"><div class="eyebrow">${path.name} &nbsp; / &nbsp; ${i + 1} of ${path.steps.length}</div><h1>${s.title}</h1><p class="lead">${s.body}</p>${panel.innerHTML}<div class="links">${s.links.map(([txt, url]) => link(txt, url.startsWith('#') ? live + url : url)).join('')}</div>${hooks.extra(s)}</section>`,
         )
@@ -51,8 +56,21 @@ try {
           .join('')}</section>`,
       )
     }
+    toc += `<a class="contents" href="#screens-0"><b>Screenshot reference</b>${html.length + 2}</a>`
+    for (let i = 0; i < images.length; i += 2) {
+      const plates = images
+        .slice(i, i + 2)
+        .map((key) => {
+          const [label, note] = screens[key]
+          return `<figure class="plate"><a href="${live}assets/${key}.webp">${screenImage(key)}</a><figcaption><b>${label}</b>${note}</figcaption></figure>`
+        })
+        .join('')
+      html.push(
+        `<section id="screens-${i / 2}"><div class="eyebrow">Screenshot reference · ${i / 2 + 1} of ${Math.ceil(images.length / 2)}</div><p>Open an image for the full size view. Your details and provider screens may differ.</p>${plates}<a href="#contents">Back to contents</a></section>`,
+      )
+    }
     html.unshift(
-      `<section class="cover"><img width="310" src="assets/handbook.svg" alt=""><div class="eyebrow">LibreSuiteX · LibreBarber 487cb1f</div><h1>Installation manual</h1><p class="lead">Choose one path. Use the links for the latest provider screens, setup files and tools.</p>${toc}<div class="check"><p>Keep private keys in your password manager. Never write passwords on a shared copy of this guide.</p></div><a href="${live}">libresuitex.github.io/LibreBarber-Docs/</a></section>`,
+      `<section class="cover" id="contents"><img width="310" src="assets/handbook.svg" alt=""><div class="eyebrow">LibreSuiteX · LibreBarber 487cb1f</div><h1>Installation manual</h1><p class="lead">Choose one path. Use the links for the latest provider screens, setup files and tools.</p>${toc}<div class="check"><p>Keep private keys in your password manager. Never write passwords on a shared copy of this guide.</p></div><a href="${live}">libresuitex.github.io/LibreBarber-Docs/</a></section>`,
     )
     document.title = 'LibreBarber installation manual'
     document.body.innerHTML = html
