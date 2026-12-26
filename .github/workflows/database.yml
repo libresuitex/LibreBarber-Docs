@@ -29,7 +29,13 @@ jobs:
           grep -Eq '^[a-f0-9]{64}$' /tmp/first
           test "$(query -c 'select count(*) from librebarber_ops.migrations')" = 26
           test "$(query -c "select public from storage.buckets where id='merchant-private'")" = f
-          test "$(query -c "set role urban_runtime; select demo from uc.shop")" = f
+          # Hosted postgres is not a member of the restricted login. Use the same login as the app.
+          export PGPASSWORD=$(grep -E '^[a-f0-9]{64}$' /tmp/first)
+          runtime() { docker exec -i -e PGPASSWORD supabase_db_docscheck psql -h 127.0.0.1 -U urban_runtime -d postgres -Atq -v ON_ERROR_STOP=1 "$@"; }
+          test "$(runtime -c 'select demo from uc.shop')" = f
+          if runtime -c 'select * from auth.users' 2>/dev/null; then exit 1; fi
+          unset PGPASSWORD
+          rm /tmp/first
           if query < setup.sql > /dev/null 2>&1; then exit 1; fi
           id=$(query -c 'select gen_random_uuid()')
           sed "s/YOUR_VERIFIED_USER_ID/$id/" owner.sql >/tmp/owner
