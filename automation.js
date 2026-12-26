@@ -36,21 +36,43 @@ function connectionGuide() {
   const netlify = location.hash.startsWith('#online/')
   const destination = netlify ? 'Netlify' : 'your website host'
   return `<section class="connection">
-    <p>Already connected? Keep your existing <code>DATABASE_URL</code>.</p>
-    <h3>1. In Supabase</h3>
-    <p>Open <b>Connect → Direct</b>. Select <b>Transaction pooler</b> and <b>URI</b>. Under <b>Connection parameters</b>, check that port is <b>6543</b>.</p>
-    <h3>2. On this page</h3>
-    <p>Use the copy icon beside each row in Supabase. Paste each value below. Skip <b>Copy all</b>. Keep your password private.</p>
-    <label>host<input id="pool-host" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="…pooler.supabase.com"></label>
-    <label>user<input id="pool-user" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="postgres.…"></label>
+    <p>We’ll make one setting called <code>DATABASE_URL</code>. If your website already uses it, leave it unchanged.</p>
+    <h3>1. Find the two rows in Supabase</h3>
+    <p>Look for <b>Connection parameters</b> below the long connection string. Check that <b>port</b> says <b>6543</b>.</p>
+    <details class="pool-help"><summary>Can’t see Connection parameters?</summary>
+      <ol><li>In your Supabase project, click <b>Connect</b> at the top.</li>
+      <li>Choose the <b>Direct</b> tab.</li>
+      <li>Under <b>Connection Method</b>, choose <b>Transaction pooler</b>.</li>
+      <li>Set <b>Type</b> to <b>URI</b>. Scroll down past <b>Shared pooler</b>.</li></ol>
+    </details>
+    <h3>2. Copy the first row</h3>
+    <p><b>Supabase</b> · Click the two overlapping squares on the right of <b>host</b>. Skip <b>Copy all</b>.</p>
+    <label>Paste host here<input id="pool-host" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="…pooler.supabase.com"></label>
+    <h3>3. Copy the last row</h3>
+    <p><b>Supabase</b> · Click the same icon beside <b>user</b>. Keep the entire value, including <b>postgres.</b></p>
+    <label>Paste user here<input id="pool-user" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="postgres.…"></label>
     <p role="status" id="pool-message"></p>
     <div id="pool-output" hidden>
-      <h3>3. In ${destination}</h3>
-      <p>${netlify ? 'In <b>Environment variables</b>, choose <b>Add a variable → Add a single variable</b>.' : 'Add a private server variable.'} Copy the two entries below.</p>
-      <div class="setting-row"><b>Key</b><div><code>DATABASE_URL</code><button data-copy>Copy key</button></div></div>
-      <div class="pool-value"><b>Value</b><div><code id="pool-url"></code><button data-copy>Copy template</button></div></div>
-      <p class="deploy-note">In the <b>Value</b> field in ${destination}, select only <b>PASSWORD</b>. Paste the 64-character <b>app_password</b> from database setup in its place. Leave the colon and @ on either side.</p>
-      <p>${netlify ? 'Keep this secret in Production with Functions access. Select <b>Create variable</b>.' : 'Save the variable.'} Then open <b>3. Supabase keys</b> below.</p>
+      <h3>4. Open ${destination}</h3>
+      ${
+        netlify
+          ? `<ol><li>Open your shop’s <b>Environment variables</b> tab.</li>
+      <li>Click <b>Add a variable</b>.</li><li>Choose <b>Add a single variable</b>. Leave the form open.</li></ol>`
+          : '<p>Add a private server variable.</p>'
+      }
+      <h3>5. Fill in Key</h3>
+      <p>Click <b>Copy key</b> here. Switch to ${destination} and paste into <b>Key</b>.</p>
+      <div class="setting-row"><div><code>DATABASE_URL</code><button data-copy>Copy key</button></div></div>
+      ${netlify ? '<p>Keep <b>Functions</b> included under Scopes. Use a separate value for <b>Production</b>. Leave preview values empty.</p>' : ''}
+      <h3>6. Fill in Value</h3>
+      <p>Click <b>Copy template</b> here. Switch back to ${destination}. Paste into ${netlify ? 'the <b>Production</b> value field' : '<b>Value</b>'}. Wait before saving.</p>
+      <div class="pool-value"><div><code id="pool-url"></code><button data-copy>Copy template</button></div></div>
+      <h3>7. Add the password in ${destination}</h3>
+      <ol><li>In the text you just pasted, find <code>:PASSWORD@</code>.</li>
+      <li>Double-click just the word <b>PASSWORD</b>. Keep the <b>:</b> and <b>@</b>.</li>
+      <li>Paste your 64-character <b>app_password</b> from database setup over that word. Never paste it in this guide.</li>
+      <li>${netlify ? 'Click <b>Create variable</b>.' : 'Save the variable.'}</li></ol>
+      <p class="deploy-note">You’re done when <b>DATABASE_URL</b> appears in the variable list. Return here and open <b>3. Supabase keys</b> below.</p>
     </div>
   </section>`
 }
@@ -85,9 +107,8 @@ function settingsGuide(s) {
   const generator = `<div class="resource"><b>Generate a secret</b><button data-secret>${icon('LockKey')} Generate</button></div>
   <p class="hint">Generate and copy one secret for SESSION_SECRET. Paste it into your host. Generate a new one for MAINTENANCE_JOB_SECRET. Each value disappears here after one minute.</p><div id="generated" role="status"></div>`
   return `<div class="settings-guide">
-    <p>${s.tasks[0]}</p>
-    <p class="help-copy">Work through these four groups in order. Copy each name into the host’s key field. Enter its value there. Never paste a password here.</p>
-    ${settingGroup('site', '1. Website', fields.slice(0, 2), 'Use production for the first value and your complete website address starting with https:// for the second.')}
+    <p class="help-copy">Open one group at a time. Keep passwords in your website settings.</p>
+    ${settingGroup('site', '1. Website', fields.slice(0, 2), s.tasks[0] + ' Use production for the first value and your complete website address starting with https:// for the second.')}
     ${settingGroup('db', '2. Database connection', [], '', connectionGuide())}
     ${settingGroup('supabase', '3. Supabase keys', fields.slice(3, 6), s.tasks[2])}
     ${settingGroup('secrets', '4. Secrets and live switches', fields.slice(6), 'Create two different secrets. For each of the last four values, type <b>false</b> to keep these features off.', generator)}

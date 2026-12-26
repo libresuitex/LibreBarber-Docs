@@ -289,11 +289,15 @@ async function checkBrowser(engine, url) {
     await page.waitForSelector('#group-db[open]')
     const host = 'aws-1-eu-west-2.pooler.supabase.com'
     const ref = 'abcdefghijklmnopqrst'
+    await page.click('.pool-help summary')
+    assert.match(await page.innerText('.pool-help'), /Transaction pooler/)
     const pool = page.locator('#pool-output')
     await page.fill('#pool-host', host)
     assert.equal(await pool.isVisible(), false)
     await page.fill('#pool-user', 'postgres.' + ref)
     assert.equal(await pool.isVisible(), true)
+    assert.match(await pool.innerText(), /Add a single variable/)
+    assert.match(await pool.innerText(), /:PASSWORD@/)
     await page.click('#pool-output .setting-row button')
     await page.waitForFunction(() => window.copied === 'DATABASE_URL')
     await page.click('.pool-value button')
