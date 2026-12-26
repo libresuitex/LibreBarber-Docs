@@ -1,0 +1,42 @@
+name: Fresh Supabase install
+on:
+  push:
+    paths: ['*.sql', 'scripts/bundle.mjs', '.github/workflows/database.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+      - name: Start disposable Supabase with no shop tables
+        run: |
+          mkdir -p supabase
+          printf 'project_id = "docscheck"\n[db]\nmajor_version = 17\n' > supabase/config.toml
+          npx --yes supabase@3.7.0 start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - name: Check a fresh install, permissions and repeat install protection
+        run: |
+          query() { docker exec -i supabase_db_docscheck psql -U postgres -d postgres -Atq -v ON_ERROR_STOP=1 "$@"; }
+          query < setup.sql > /tmp/first
+          grep -Eq '^[a-f0-9]{64}$' /tmp/first
+          test "$(query -c 'select count(*) from librebarber_ops.migrations')" = 26
+          test "$(query -c "select public from storage.buckets where id='merchant-private'")" = f
+          test "$(query -c "set role urban_runtime; select demo from uc.shop")" = f
+          if query < setup.sql > /dev/null 2>&1; then exit 1; fi
+          id=$(query -c 'select gen_random_uuid()')
+          sed "s/YOUR_VERIFIED_USER_ID/$id/" owner.sql >/tmp/owner
+          if query </tmp/owner 2>/dev/null; then exit 1; fi
+          query -c "insert into auth.users(id,email,email_confirmed_at) values('$id','sample@example.test',now())"
+          query </tmp/owner
+          test "$(query -c "select count(*) from uc.staff where owner and id='$id'")" = 1
+          if query </tmp/owner 2>/dev/null; then exit 1; fi
+      - if: always()
+        run: npx --yes supabase@3.7.0 stop --no-backup
