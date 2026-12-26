@@ -49,3 +49,17 @@ main.addEventListener('click', (e) => {
   const b = e.target.closest('[data-copy]')
   if (b) void copy(b, b.previousElementSibling.textContent)
 })
+tools.operator = () => commands('npm run owner:setup', 'npm run doctor -- --database')
+tools.dockerStart = () =>
+  commands(
+    'npm ci',
+    'npm run setup',
+    'npm run doctor',
+    'npm run providers -- --init-storage --probe',
+    'docker compose up -d --wait db',
+    'npm run migrate -- --plan',
+    'npm run migrate',
+    'docker compose up --build -d --wait',
+    'docker compose ps',
+  )
+tools.operations = () => commands('npm run backup')

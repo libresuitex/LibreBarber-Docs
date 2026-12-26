@@ -248,3 +248,111 @@ paths.local.steps = [
     [['Online guide', '#online/1']],
   ),
 ]
+const privateGuide = app + '/blob/' + ref + '/docs/self-hosting.md'
+const operator = step(
+  'Create the first owner',
+  'The shop starts with reservations disabled. Only the first verified account you explicitly choose receives owner access.',
+  [
+    'Register your email at <b>/account</b> on the new site and confirm it. Return to your private command window in the project folder.',
+    'Run <code>npm run owner:setup</code>. Enter your verified email and display name. Check the email before typing <code>YES</code>.',
+    'Run the database check. Sign in at <b>/staff/login</b>, then choose Settings → Set up your shop. Keep payments and bookings off until the shop is ready.',
+  ],
+  'You can access owner settings, and the database check reports a restricted connection.',
+  [['Recovery guide', privateGuide + '#backup-and-recovery']],
+  'operator',
+)
+const dockerStart = step(
+  'Start the containers',
+  'Docker runs the website and database in separate packages called containers. Install Docker with Compose v2 and start it first.',
+  [
+    'Use a new folder. Run the first two commands to download dependencies and generate settings. Leave the two generated files private.',
+    'Open <code>.env.host</code> in a text editor. Set SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY with the project URL, publishable key and server secret. Use a Supabase host reachable from inside Docker. Keep live switches off.',
+    'Save it. Run the other commands in order. The provider check creates a private bucket if missing, then uploads and removes a test image. Stop if any command fails.',
+    'Review the planned database changes before running migrate. Wait until the app and database are healthy.',
+  ],
+  'Docker reports two healthy services. The database uses a persistent volume.',
+  [
+    ['Get Docker', 'https://docs.docker.com/get-started/get-docker/'],
+    ['Operator guide', privateGuide],
+  ],
+  'dockerStart',
+)
+const privateAuth = {
+  ...auth,
+  body: 'For this private installation, use http://127.0.0.1:3000 as the exact site address.',
+  tasks: [auth.tasks[0].replace('public HTTPS address', 'local address'), ...auth.tasks.slice(1)],
+}
+const serverAdmin = step(
+  'Prepare your server',
+  'Use a Linux server you control. This route requires server administration experience.',
+  [
+    'Point your domain to the server. Install Docker Engine with Compose v2, Node.js 24 and a reverse proxy such as Caddy. Restrict administration access and keep database ports private.',
+    'Transfer the extracted folder securely to the server. Use a dedicated account. Run the remaining commands inside that folder on the server.',
+    'Configure the proxy to forward HTTPS requests for your domain to <code>127.0.0.1:3000</code>. Only expose the web proxy. Check your firewall and certificate before signing in.',
+  ],
+  'You control the domain, proxy and server. No database or admin port is publicly exposed.',
+  [
+    ['Caddy guide', 'https://caddyserver.com/docs/quick-starts/reverse-proxy'],
+    ['Docker Engine', 'https://docs.docker.com/engine/install/'],
+  ],
+)
+const operations = step(
+  'Protect your records',
+  'Plan for a lost computer or server before entering real customer information.',
+  [
+    'Run <code>npm run backup</code> in the operator folder and keep an encrypted copy away from the server. Back up Supabase Auth separately. Follow the recovery guide to rehearse a restore on an empty database.',
+    'Schedule <code>npm run maintenance</code> every 15 minutes from the project folder for waitlist updates. On a private practice installation you can leave email disabled.',
+    'On Compose use <code>docker compose stop</code> to pause and <code>docker compose up -d --wait</code> to restart. Never delete the shop volume. Recheck the database and owner login after updates.',
+  ],
+  'You have a tested backup and a plan for updates. A real launch needs a separate review.',
+  [['Read the recovery guide', privateGuide + '#backup-and-recovery']],
+  'operations',
+)
+paths.docker.steps = [download, database, dockerStart, privateAuth, operator, operations]
+paths.server.steps = [
+  download,
+  serverAdmin,
+  database,
+  {
+    ...dockerStart,
+    tasks: [
+      dockerStart.tasks[0],
+      dockerStart.tasks[1] + ' Set APP_ORIGIN to your exact public HTTPS address without a final slash.',
+      ...dockerStart.tasks.slice(2),
+    ],
+  },
+  auth,
+  operator,
+  operations,
+]
+paths.other.steps = [
+  step(
+    'Check your host',
+    'Choose a managed host that runs a Node.js server. Static file hosting cannot process reservations.',
+    [
+      'Confirm support for Node 24, server environment variables, outbound PostgreSQL connections, HTTPS and scheduled jobs.',
+      'Create a GitHub fork of LibreBarber and connect it to a new web service. Choose main. Use <code>npm ci &amp;&amp; npm run build</code> to build and <code>npm run start</code> to run.',
+      'Reserve a site address. Check your provider’s rates, usage limits and backup options. This path uses Supabase for both PostgreSQL and account services.',
+    ],
+    'You have a web service with a stable HTTPS address.',
+    [
+      ['Create fork', app + '/fork'],
+      ['Other PostgreSQL options', privateGuide + '#use-your-own-postgresql-server'],
+    ],
+  ),
+  database,
+  paths.online.steps[3],
+  {
+    ...keys,
+    tasks: [
+      'Find the private environment variables or secrets panel on your host. Add the following settings for the server only.',
+      ...keys.tasks.slice(1, 3),
+      'Set two separate secrets. Leave the live switches off. Save, build and restart with your provider. Schedule npm run maintenance every 15 minutes using the same private server environment.',
+    ],
+    check: 'Your host reports a successful build and a running web service.',
+    links: keys.links.slice(1),
+  },
+  auth,
+  verify,
+  owner,
+]
