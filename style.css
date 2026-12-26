@@ -1404,3 +1404,85 @@ body:has(.viewer[open]) {
     transition-delay: 420ms;
   }
 }
+.help-copy,
+.deploy-note {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--fog);
+}
+.setting-group {
+  border: 1px solid var(--line);
+  margin: 8px 0;
+  border-radius: 12px;
+  padding: 0 16px;
+}
+.setting-group summary,
+.setting-row > div,
+.setting-row button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.setting-group summary {
+  list-style: none;
+  padding: 16px 0;
+}
+.setting-group summary::-webkit-details-marker {
+  display: none;
+}
+.setting-group[open] {
+  border-color: var(--blue);
+  padding-bottom: 16px;
+}
+.setting-group[open] summary {
+  color: var(--blue);
+}
+.setting-group[open] summary svg {
+  transform: rotate(180deg);
+}
+.setting-group p {
+  font-size: 14px;
+}
+.setting-row {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  margin-top: 12px;
+}
+.setting-row > div {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.setting-row code {
+  min-width: 0;
+  max-width: 100%;
+}
+.setting-row button {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--blue);
+  padding: 0;
+}
+.setting-row button svg {
+  width: 16px;
+}
+.setting-row button:hover {
+  text-decoration: underline;
+}
+#group-db .setting-row p {
+  font-family: monospace;
+  background: #f7f8fc;
+  padding: 8px;
+  border-radius: 8px;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .setting-group[open] > p,
+  .setting-group[open] .setting-row,
+  .issue[open] > p {
+    animation: appear 0.3s var(--curve) backwards;
+  }
+  .setting-group summary svg {
+    transition: transform 0.5s var(--curve);
+  }
+}

@@ -20,7 +20,9 @@ const tools = {
     `<dl>${fields.map(([key, value]) => `<div><dt><code>${key}</code></dt><dd>${value}</dd></div>`).join('')}</dl>`,
 }
 hooks.step = (s) =>
-  `<ol>${(s.tasks || []).map((task) => `<li>${task}</li>`).join('')}</ol>${tools[s.tool]?.(s) || ''}`
+  s.tool === 'keys' && !matchMedia('print').matches
+    ? settingsGuide(s)
+    : `<ol>${(s.tasks || []).map((task) => `<li>${task}</li>`).join('')}</ol>${tools[s.tool]?.(s) || ''}`
 hooks.extra = (s) =>
   `<div class="check">${icon('CheckCircle')}<div><strong>Before you continue</strong><p>${s.check || 'Open the instructions above.'}</p></div></div>`
 const commands = (...lines) =>
@@ -35,6 +37,7 @@ async function copy(button, value) {
   try {
     await navigator.clipboard.writeText(value)
     button.textContent = 'Copied'
+    if (button.closest('.setting-row')) button.setAttribute('aria-label', 'Copied ' + value)
   } catch {
     const field = document.createElement('textarea')
     field.readOnly = true
