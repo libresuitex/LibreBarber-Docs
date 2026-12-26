@@ -535,3 +535,73 @@ textarea {
   width: 100%;
   min-height: 120px;
 }
+figure {
+  background: var(--fog);
+  padding: 20px;
+  border-radius: 16px;
+  margin: 24px 0;
+}
+figcaption {
+  font-size: 14px;
+  color: var(--sub);
+  text-align: center;
+  margin-top: 16px;
+}
+.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 340px;
+  margin: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px #13204414;
+}
+.flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+  color: var(--blue);
+}
+.flow > div {
+  padding: 16px 8px;
+  border-radius: 12px;
+  background: white;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.flow > div:nth-child(3) {
+  background: var(--blue);
+  color: var(--lime);
+}
+.flow > div:nth-child(3) b {
+  color: white;
+}
+.flow > div svg {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 1040px) {
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .flow > svg {
+    transform: rotate(90deg);
+    height: 16px;
+  }
+  .flow > div {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 12px;
+  }
+}
