@@ -52,6 +52,15 @@ async function checkBrowser(engine, url) {
     )
     await page.goto(url)
     await page.waitForSelector('.path')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    await page.waitForSelector('.launch')
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
+    await page.click('.advanced summary')
+    assert.equal(await page.locator('.advanced .path:visible').count(), 3)
+    await page.click('.before summary >> nth=0')
+    assert.ok(await page.locator('.before details[open] p').isVisible())
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
     const steps = await page.evaluate(() =>
       Object.entries(paths).flatMap(([id, p]) => p.steps.map((s, i) => [id + '/' + (i + 1), s.title])),
     )
@@ -132,7 +141,8 @@ async function checkBrowser(engine, url) {
     }
     await page.waitForSelector('.resume')
     assert.match(await page.innerText('.resume'), /4\/4/)
-    await page.click('.path[href="#online/1"]')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.click('.launch[href="#online/1"]')
     await page.waitForSelector('article ol a')
     assert.deepEqual(
       await page.locator('article ol a').evaluateAll((links) => links.map((link) => link.href)),
@@ -152,6 +162,7 @@ async function checkBrowser(engine, url) {
     await page.keyboard.press('Escape')
     await page.waitForSelector('dialog', { state: 'hidden' })
     assert.equal(await page.innerText('article .shot-caption strong'), 'Supabase')
+    await page.setViewportSize({ width: 1280, height: 844 })
     await page.click('aside a[href="#online/4"]')
     await page.click('[data-file]')
     await page.waitForFunction(() => window.copied?.includes('pg_temp.first_login'))

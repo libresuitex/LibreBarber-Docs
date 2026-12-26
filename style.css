@@ -15,7 +15,6 @@
   background: #f7f8fc;
   font:
     16px/1.6 Manrope,
-    Arial,
     sans-serif;
 }
 * {
@@ -143,22 +142,20 @@ header a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 48px;
-  background: var(--fog);
+  padding: 48px;
+  background: #101e47;
+  color: white;
   border-radius: 24px;
   gap: 16px;
 }
-.hero img {
-  width: 38%;
-  max-width: 360px;
-}
+
 .hero h1 {
   font-size: clamp(36px, 5vw, 60px);
   letter-spacing: -0.065em;
   margin: 16px 0;
 }
 .hero h1 span {
-  color: var(--blue);
+  color: var(--lime);
 }
 .hero p,
 .lead {
@@ -196,7 +193,7 @@ h3 {
   background: white;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.path:first-child {
+.start > .paths .path {
   border-color: #8da6fc;
 }
 .path:hover {
@@ -220,7 +217,7 @@ h3 {
   width: 28px;
   height: 28px;
 }
-.path:first-child .tile,
+.start > .paths .tile,
 .primary {
   color: white;
   background: var(--blue);
@@ -241,7 +238,7 @@ small {
   margin-left: 8px;
   color: var(--ink);
 }
-.path:first-child small {
+.start > .paths small {
   background: var(--lime);
 }
 footer {
@@ -356,13 +353,10 @@ article h1 {
   }
   .hero {
     padding: 24px;
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: start;
   }
-  .hero img {
-    width: 192px;
-    align-self: center;
-  }
+
   .hero p,
   .lead {
     font-size: 16px;
@@ -1135,5 +1129,278 @@ body:has(.viewer[open]) {
 @media (max-width: 370px) {
   .shot-caption button svg {
     display: none;
+  }
+}
+.hero {
+  overflow: hidden;
+  isolation: isolate;
+}
+.intro {
+  width: 44%;
+  position: relative;
+  z-index: 1;
+}
+.hero p {
+  color: #d8e4ff;
+}
+.hero .eyebrow {
+  color: var(--lime);
+}
+.launch {
+  margin-top: 24px;
+  color: var(--ink);
+  background: var(--lime);
+  min-height: 52px;
+  font-size: 16px;
+}
+.launch:hover {
+  background: white;
+  color: var(--ink);
+}
+.preview {
+  width: 51%;
+  position: relative;
+  perspective: 1400px;
+}
+.window {
+  overflow: hidden;
+  border: 6px solid white;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 24px 56px #03092660;
+  transform: rotateY(-8deg) rotateZ(2deg);
+}
+.window img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+.rail {
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px 12px;
+}
+.rail i {
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: #cad1e7;
+}
+.book {
+  position: absolute;
+  width: 38%;
+  bottom: -18%;
+  left: -14%;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 12px 16px #07133f47);
+}
+.start {
+  margin-top: 40px;
+}
+.start > .paths {
+  margin-top: 16px;
+}
+.advanced {
+  margin: 12px 0;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.advanced summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  font-size: 16px;
+}
+.advanced summary::-webkit-details-marker {
+  display: none;
+}
+.advanced svg:first-child {
+  color: var(--blue);
+}
+.advanced svg:last-child {
+  margin-left: auto;
+}
+.advanced[open] svg:last-child {
+  transform: rotate(180deg);
+}
+.advanced .paths {
+  margin: 16px auto;
+}
+.before {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin: 64px auto 0;
+}
+.before .issue:first-child {
+  margin-top: 0;
+}
+.reveal {
+  margin-top: 16px;
+  font-size: 36px;
+  letter-spacing: -0.055em;
+}
+.reveal span {
+  display: inline-block;
+}
+.shot-bar button:active,
+.path:active,
+.primary:active,
+.shot-caption button:active {
+  transform: scale(0.98);
+}
+@media (min-width: 841px) and (min-height: 740px) {
+  aside {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+  }
+}
+@media (max-width: 840px) {
+  .intro {
+    width: 100%;
+  }
+  .hero {
+    align-items: center;
+    gap: 32px;
+  }
+  .hero h1 br {
+    display: none;
+  }
+  .preview {
+    width: 78%;
+    max-width: 392px;
+    margin-bottom: 24px;
+  }
+  .before {
+    grid-template-columns: 1fr;
+    margin-top: 40px;
+    gap: 24px;
+  }
+  .before h2 {
+    font-size: 30px;
+  }
+  .window {
+    border-width: 4px;
+    border-radius: 12px;
+  }
+  .rail {
+    padding: 4px 4px 8px;
+  }
+  .rail i {
+    width: 4px;
+    height: 4px;
+  }
+  .book {
+    width: 40%;
+  }
+}
+@media (max-width: 500px) {
+  .hero h1 {
+    font-size: clamp(30px, 8vw, 36px);
+  }
+  .hero {
+    padding: 24px 20px;
+  }
+  .launch {
+    font-size: 14px;
+  }
+  .advanced {
+    padding: 4px 16px;
+  }
+  .advanced summary {
+    font-size: 14px;
+  }
+  .reveal {
+    font-size: 24px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes present {
+  from {
+    opacity: 0;
+    transform: translateY(32px) rotateY(-18deg) rotateZ(4deg);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(-16px, 24px) rotate(-18deg);
+  }
+}
+@keyframes checkmark {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --curve: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .intro,
+  .shot-body img,
+  .viewer[open],
+  article h1 {
+    animation: appear 0.5s var(--curve) backwards;
+  }
+  .window {
+    animation: present 0.7s var(--curve) backwards;
+  }
+  .book {
+    animation: arrive 0.7s var(--curve) 0.14s backwards;
+  }
+  .mark[aria-pressed='true'] svg,
+  .done svg {
+    animation: checkmark 0.5s var(--curve);
+  }
+  .launch svg,
+  .advanced summary svg,
+  .shot-caption button,
+  .path > svg,
+  .primary {
+    transition: transform 0.5s var(--curve);
+  }
+  .launch:hover svg,
+  .path:hover > svg {
+    transform: translateX(4px);
+  }
+  .waiting span {
+    opacity: 0.32;
+    transition: opacity 0.5s var(--curve);
+  }
+  .waiting.shown span {
+    opacity: 1;
+  }
+  .waiting span:nth-of-type(2) {
+    transition-delay: 60ms;
+  }
+  .waiting span:nth-of-type(3) {
+    transition-delay: 120ms;
+  }
+  .waiting span:nth-of-type(4) {
+    transition-delay: 180ms;
+  }
+  .waiting span:nth-of-type(5) {
+    transition-delay: 240ms;
+  }
+  .waiting span:nth-of-type(6) {
+    transition-delay: 300ms;
+  }
+  .waiting span:nth-of-type(7) {
+    transition-delay: 360ms;
+  }
+  .waiting span:nth-of-type(8) {
+    transition-delay: 420ms;
   }
 }
