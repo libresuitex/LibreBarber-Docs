@@ -16,6 +16,8 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 
 **New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. The guide remembers step numbers in this browser.
 
+**Already prepared but no password?** [Continue from your result](https://libresuitex.github.io/LibreBarber-Docs/#online/4/prepared). The database check only shows a status.
+
 **Seeing “Existing installation detected”?** [Check your database in Step 4](https://libresuitex.github.io/LibreBarber-Docs/#online/4) before running any more setup commands. The check leaves your data and passwords unchanged.
 
 Use the database setup file **only on a fresh Supabase project**. Keep passwords, keys and customer details out of this guide and GitHub. Once you can sign in as the owner, [set up your shop](https://github.com/libresuitex/librebarber/blob/main/docs/shop-setup.md). Keep bookings and payments paused until you finish your launch checks.

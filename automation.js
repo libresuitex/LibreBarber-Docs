@@ -6,47 +6,10 @@ tools.sql = () => {
 <p>Open <a href="https://libresuitex.github.io/LibreBarber-Docs/#online/4">Step 4 online</a> for Copy buttons, or open <a href="check.sql" download>Check database</a> and copy the entire file.</p>
 <div class="deploy-note"><b>RLS warning?</b> Choose <b>Run without RLS</b> for these files only. Setup enables row level security itself. If the only confirmation is <b>Run query</b>, select it.</div>
 <p><b>NEW PROJECT</b> · For a new shop, run <a href="setup.sql" download>Database setup SQL</a> once. Save the <code>app_password</code> next to PREPARED in your password manager.</p>
-<p><b>ALREADY PREPARED</b> · Skip setup. Use your saved app password. Lost it? Only for an unused project before connecting a host, run <a href="recover.sql" download>Replace lost password</a> once. Save the replacement. The old password stops working.</p>
+<p><b>ALREADY PREPARED</b> · The check never shows a password. Skip setup. If you lost the password, <a href="https://libresuitex.github.io/LibreBarber-Docs/#online/4/connection">check Netlify first</a>. Look under Project configuration → Environment variables for DATABASE_URL. If it exists or you are unsure, stop. Only for your own unused project with no host, run <a href="recover.sql" download>Replace lost password</a> once. Save the replacement. The old password stops working.</p>
 <p><b>SHOP IN USE or CHECK PROJECT</b> · Stop. Keep all data. Verify your project and contact support.</p>
 <p><b>WAIT FOR SUPABASE</b> · Wait for startup and repeat the check.</p>`
-  const result = (title, body) =>
-    `<details class="issue" name="database-result"><summary>${title}</summary>${body}</details>`
-  const rls =
-    '<p><b>RLS warning?</b> For these LibreBarber scripts only, choose <b>Run without RLS</b> to run the SQL as written. Setup enables row level security (RLS) itself. Leave existing protections on. If you only see <b>Run query</b>, choose that.</p>'
-  const recovery =
-    '<p>Only for your own unused project before connecting a host. This replaces the previous app password. Run the file once and save the new <code>app_password</code> privately.</p>' +
-    assetButton('Replace lost password', 'recover.sql')
-  return (
-    assetButton('Check database', 'check.sql') +
-    '<div class="deploy-note">' +
-    rls +
-    '</div>' +
-    '<h2>What status do you see?</h2>' +
-    result(
-      'NEW PROJECT',
-      '<p>For a new shop only, copy the setup file below into a blank query and click <b>Run</b> once. Look for <b>PREPARED</b>. Save <code>app_password</code> from Results in your password manager. It differs from the Supabase database password.</p>' +
-        assetButton('Database setup SQL', 'setup.sql'),
-    ) +
-    result(
-      'ALREADY PREPARED',
-      '<p>Skip setup. Use the <code>app_password</code> from the first successful run. A blank password on a repeat is normal.</p>' +
-        ('<details><summary>I lost the password and haven’t connected a host</summary>' +
-          recovery +
-          '</details>'),
-    ) +
-    result(
-      'SHOP IN USE',
-      '<p>Stop. Check the project name. For an existing shop, keep its current connection and ask the owner for access. Do not reset the password.</p>',
-    ) +
-    result(
-      'CHECK PROJECT',
-      '<p>Stop. Some setup items are missing or differ from this version. Check the project name. Keep your data and contact support before making changes.</p>',
-    ) +
-    result(
-      'WAIT FOR SUPABASE',
-      '<p>Wait for Supabase to finish starting, then run Check database again.</p>',
-    )
-  )
+  return databaseGuide()
 }
 tools.owner = () => assetButton('First owner SQL', 'owner.sql')
 tools.templates = () =>

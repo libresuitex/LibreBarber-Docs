@@ -31,7 +31,7 @@ const issues = [
   ],
   [
     'I lost the app password (app_password)',
-    'Check your password manager or the original Results tab. Before connecting a host, follow ALREADY PREPARED in Step 4. If already connected, keep the current DATABASE_URL private and ask your administrator for help.',
+    'Check database only returns a status. If you see ALREADY PREPARED, choose “I already ran the check” in Step 4. Select ALREADY PREPARED, then “I don’t have it or I’m not sure”. Leave any saved DATABASE_URL private.',
     'online/4',
   ],
   [

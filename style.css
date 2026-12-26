@@ -1486,3 +1486,99 @@ body:has(.viewer[open]) {
     transition: transform 0.5s var(--curve);
   }
 }
+.db-guide {
+  scroll-margin-top: 24px;
+  display: grid;
+  gap: 16px;
+  margin-block: 24px;
+  overflow-wrap: anywhere;
+}
+.db-guide > * {
+  min-width: 0;
+}
+.db-guide h2 {
+  font-size: 24px;
+  margin: 0;
+}
+.db-guide ol {
+  margin: 0;
+}
+.db-guide li:first-child {
+  margin-top: 0;
+}
+.db-guide li:last-child {
+  margin-bottom: 0;
+}
+.db-guide > button:not(.link) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--blue);
+  background: white;
+  min-height: 48px;
+}
+.db-guide > button:not(.link):hover {
+  background: var(--fog);
+}
+.db-guide > button:active {
+  transform: translateY(1px);
+}
+.db-guide .resource button {
+  background: var(--blue);
+  color: white;
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+.db-guide .resource button:hover {
+  background: var(--ink);
+}
+.db-guide textarea {
+  width: 100%;
+  max-width: 100%;
+  height: 120px;
+}
+.db-example {
+  margin-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.db-example small {
+  display: block;
+  padding: 8px 12px;
+  background: var(--fog);
+}
+.db-example table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+.db-example :is(td, th) {
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.db-example td:last-child {
+  color: var(--blue);
+  font-weight: 700;
+}
+article:has(.db-guide) > .lead,
+article:has(.db-guide) > .screens,
+article:has(.db-guide) > .link,
+article:has(.db-guide:not([data-stage='ready'])) > :is(.mark, .check),
+article:has(.db-guide:not([data-stage='ready'])) .actions .primary {
+  display: none;
+}
+article:has(.db-guide[data-stage='start']) > .screens,
+article:has(.db-guide[data-stage='start']) > .link:first-of-type {
+  display: block;
+}
+article:has(.db-guide[data-stage='ready']) .actions {
+  margin-top: 12px;
+}
