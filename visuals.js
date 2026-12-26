@@ -31,5 +31,7 @@ function visual(s) {
 const instructions = hooks.step
 hooks.step = (s) => {
   const gallery = walkthrough(s.title)
+  if (s.tool === 'templates' && !matchMedia('print').matches)
+    return instructions(s).replace('</details>', gallery + '</details>')
   return gallery ? instructions(s) + gallery : visual(s) + instructions(s)
 }

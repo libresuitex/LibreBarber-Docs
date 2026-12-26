@@ -70,11 +70,10 @@ const auth = step(
     'Under <b>Redirect URLs</b>, add that address ending in <code>/account</code>.',
     'Add a second address ending in <code>/staff/login</code>. Save both.',
     `In ${dashboard('Sign In / Providers', 'auth/providers')}, enable <b>Email</b> and <b>Confirm email</b>.`,
-    `Copy <b>Confirm signup</b> below. In ${dashboard('Emails → Templates', 'auth/templates')}, open <b>Confirm signup</b>. Replace the message body and save.`,
-    'Repeat with <b>Reset password</b> and its matching template.',
+    'See <b>Set up custom SMTP to edit templates</b>? Leave both templates unchanged. Continue to the next step.',
   ],
-  'Test with your Supabase team email. Set up custom SMTP before inviting customers.',
-  [['Email limits', mail]],
+  'For the owner test, use your Supabase team email. Before inviting customers, set up custom SMTP and test both email templates.',
+  [['Supabase email setup', mail]],
   'templates',
 )
 const verify = step(
@@ -85,9 +84,11 @@ const verify = step(
     'Here, paste the homepage address and click <b>Check site</b>. This checks the icon.',
     'Click <b>Check readiness</b>. A blank tab can be normal. For 503, stop and open Help.',
     'Back here, click <b>Sign in</b>. On your shop, click <b>Create account</b>.',
-    'Use your Supabase team email. Open the confirmation email and click <b>Confirm your account</b>.',
+    'Register with the email on your Supabase team.',
+    'In your inbox, click <b>Confirm email address</b> or <b>Confirm your account</b>.',
+    'Return to your shop’s <code>/account</code> page. Sign in with the email and password you just registered.',
   ],
-  'Sign in to your shop before continuing.',
+  'Continue once you can see your account. Keep public bookings paused.',
   [['Open troubleshooting', '#help']],
   'verify',
 )

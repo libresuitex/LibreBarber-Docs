@@ -32,7 +32,7 @@ const screens = {
   ],
   confirm: [
     'Confirmation email',
-    'The file starts with LibreBarber and contains the confirmation link. Copy the entire template, including both lines.',
+    'Only after configuring custom SMTP, copy the entire template from the guide.',
   ],
   home: [
     'Demo homepage',

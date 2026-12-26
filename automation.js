@@ -11,9 +11,14 @@ tools.sql = (s) => {
 <p><b>WAIT FOR SUPABASE</b> · Wait for startup. Repeat the check only.</p>`
 }
 tools.owner = () => assetButton('First owner SQL', 'owner.sql')
-tools.templates = () =>
-  assetButton('Confirm signup', 'templates/confirm.txt') +
-  assetButton('Reset password', 'templates/reset.txt')
+tools.templates = () => {
+  const content = `<p>Before inviting customers, configure ${dashboard('SMTP Settings', 'auth/smtp')} with your email provider.</p>
+    <p>In ${dashboard('Emails → Templates', 'auth/templates')}, open <b>Confirm signup</b>. Under <b>Body → Source</b>, paste the matching template below. Click <b>Save changes</b>.</p>
+    <p>Repeat for <b>Reset password</b>. Test both links before opening bookings.</p>
+    ${assetButton('Confirm signup', 'templates/confirm.txt')}${assetButton('Reset password', 'templates/reset.txt')}`
+  if (matchMedia('print').matches) return '<h2>Later · Customer email setup</h2>' + content
+  return `<details class="issue" id="customer-mail"><summary>Later · Set up customer emails</summary>${content}</details>`
+}
 // Keep this reference flat for paper. On screen, put each instruction beside its keys.
 
 function settingGroup(id, title, rows, description, extra = '') {

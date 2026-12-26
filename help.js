@@ -46,7 +46,7 @@ const issues = [
   ],
   [
     'I received no confirmation email or the link is wrong',
-    'Check spam and the exact Site URL. Make sure both redirect addresses and email templates are saved. Without custom SMTP, use a project team member’s address. Request a fresh link after correcting settings.',
+    'If templates are locked, leave them unchanged. Use your Supabase team email for the owner test. Check spam and both redirect URLs. After confirming, return to /account and sign in. Customer emails and password resets need the SMTP setup in Step 7.',
     'online/7',
   ],
   [

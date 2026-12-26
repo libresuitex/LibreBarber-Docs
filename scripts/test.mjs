@@ -363,12 +363,18 @@ async function checkBrowser(engine, url) {
     }
     assert.notEqual(generated[0], generated[1])
     await page.click('aside a[href="#online/7"]')
+    await page.waitForSelector('#customer-mail')
+    assert.match(await page.innerText('article ol'), /Leave both templates unchanged/)
+    assert.equal(await page.locator('[data-file]:visible').count(), 0)
+    await page.click('#customer-mail summary')
     for (const file of ['templates/confirm.txt', 'templates/reset.txt', 'owner.sql']) {
       if (file === 'owner.sql') await page.click('aside a[href="#online/9"]')
       await page.click('[data-file="' + file + '"]')
       await page.waitForFunction((value) => window.copied === value, await readFile(file, 'utf8'))
     }
     await page.click('aside a[href="#online/8"]')
+    await page.waitForSelector('#site')
+    assert.match(await page.innerText('article ol'), /Confirm email address/)
     await page.fill('#site', 'https://demo:password@shop.example.test')
     await page.click('#inspect')
     assert.match(await page.innerText('#result'), /Remove paths/)
