@@ -325,13 +325,49 @@ async function checkBrowser(engine, url) {
       assert.equal(await pool.isVisible(), true)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     }
-    await page.click('#group-secrets summary')
-    await page.click('[data-secret]')
-    const key = await page.innerText('#generated code')
-    assert.match(key, /^[a-f0-9]{64}$/)
-    await page.click('[data-secret]')
-    assert.ok((await page.innerText('#generated code')) !== key)
-    assert.ok(!(await page.evaluate((key) => JSON.stringify(localStorage).includes(key), key)))
+    await page.goto(url + '#online/6/supabase')
+    await page.waitForSelector('#group-supabase[open]')
+    const rows = page.locator('#group-supabase .variable, #group-secrets .variable')
+    const names = [
+      'SUPABASE_URL',
+      'SUPABASE_ANON_KEY',
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'SESSION_SECRET',
+      'MAINTENANCE_JOB_SECRET',
+      'ALLOW_LIVE_RESERVATIONS',
+      'ALLOW_LIVE_GCASH',
+      'REMINDERS_ENABLED',
+      'PUSH_ENABLED',
+    ]
+    assert.equal(await rows.count(), 9)
+    for (let i = 0; i < names.length; i++) {
+      if (i === 3) await page.click('#group-secrets summary')
+      const row = rows.nth(i)
+      await row.locator('button[data-copy]').first().click()
+      await page.waitForFunction((name) => window.copied === name, names[i])
+      assert.match(
+        await row.innerText('p >> nth=0'),
+        [/Framework/, /sb_publishable_/, /sb_secret_/, /Generate value/, /Generate value/][i] ||
+          /Type false/,
+      )
+    }
+    const generated = []
+    for (const row of [rows.nth(3), rows.nth(4)]) {
+      await row.locator('[data-secret]').click()
+      const key = await row.locator('.generated code').innerText()
+      assert.match(key, /^[a-f0-9]{64}$/)
+      await row.locator('.generated button').click()
+      await page.waitForFunction((key) => window.copied === key, key)
+      assert.ok(!(await page.evaluate((key) => JSON.stringify(localStorage).includes(key), key)))
+      generated.push(key)
+    }
+    assert.notEqual(generated[0], generated[1])
+    await page.click('aside a[href="#online/7"]')
+    for (const file of ['templates/confirm.txt', 'templates/reset.txt', 'owner.sql']) {
+      if (file === 'owner.sql') await page.click('aside a[href="#online/9"]')
+      await page.click('[data-file="' + file + '"]')
+      await page.waitForFunction((value) => window.copied === value, await readFile(file, 'utf8'))
+    }
     await page.click('aside a[href="#online/8"]')
     await page.fill('#site', 'https://demo:password@shop.example.test')
     await page.click('#inspect')

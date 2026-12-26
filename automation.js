@@ -17,17 +17,20 @@ tools.templates = () =>
 // Keep this reference flat for paper. On screen, put each instruction beside its keys.
 
 function settingGroup(id, title, rows, description, extra = '') {
-  return `<details class="setting-group" id="group-${id}" name="settings" ${id === (location.hash.endsWith('/connection') ? 'db' : 'site') ? 'open' : ''}>
+  const initial =
+    { connection: 'db', supabase: 'supabase', secrets: 'secrets' }[location.hash.split('/')[2]] || 'site'
+  return `<details class="setting-group" id="group-${id}" name="settings" ${id === initial ? 'open' : ''}>
   <summary>${title} ${icon('CaretDown')}</summary>
-  ${description ? '<p>' + description + '</p>' : ''}
+  ${description}
   ${rows
-    .map(
-      ([
-        key,
-        value,
-      ]) => `<div class="setting-row"><div><code>${key}</code><button data-copy aria-label="Copy name ${key}">${icon('Copy')} Copy name</button></div>
-  <p>${value}</p></div>`,
-    )
+    .map(([key, value]) => {
+      const generate = ['SESSION_SECRET', 'MAINTENANCE_JOB_SECRET'].includes(key)
+      return `<div class="setting-row variable">
+      <div><b>Key</b><code>${key}</code><button data-copy aria-label="Copy key ${key}">${icon('Copy')} Copy key</button></div>
+      <p><b>Value</b> ${value === 'false' || value === 'production' ? 'Type <code>' + value + '</code>' : value}</p>
+      ${generate ? `<button data-secret aria-label="Generate value for ${key}">Generate value</button><div class="generated" role="status"></div>` : ''}
+    </div>`
+    })
     .join('')}
   ${extra}</details>`
 }
@@ -108,15 +111,56 @@ main.addEventListener('input', (event) => {
 })
 
 function settingsGuide(s) {
-  const generator = `<div class="resource"><b>Generate a secret</b><button data-secret>${icon('LockKey')} Generate</button></div>
-  <p class="hint">Generate and copy one secret for SESSION_SECRET. Paste it into your host. Generate a new one for MAINTENANCE_JOB_SECRET. Each value disappears here after one minute.</p><div id="generated" role="status"></div>`
+  const netlify = location.hash.startsWith('#online/')
+  const instructions = (count) =>
+    netlify
+      ? `<p><b>Create ${count} variables in Netlify.</b> Repeat for each row.</p>
+    <ol><li>Click <b>Add a variable → Add a single variable</b>.</li>
+    <li>Copy the <b>Key</b> here. Paste it into Netlify’s <b>Key</b> box.</li>
+    <li>Choose <b>Different value for each deploy context</b>. Paste or type the <b>Value</b> in <b>Production</b> only.</li>
+    <li>Click <b>Create variable</b>. Start again for the next row.</li></ol>`
+      : '<p>Add each Key and Value separately in your host’s private environment settings.</p>'
+  const secret = netlify
+    ? 'Check <b>Contains secret values</b>. Keep <b>Functions</b> included.'
+    : 'Keep this private.'
   return `<div class="settings-guide">
-    <p class="help-copy">Open one group at a time. Keep passwords in your website settings.</p>
-    ${settingGroup('site', '1. Website', fields.slice(0, 2), s.tasks[0] + ' Use production for the first value and your complete website address starting with https:// for the second.')}
+    ${settingGroup('site', '1. Website', fields.slice(0, 2), netlify ? '<p>Open your Netlify project’s <b>Environment variables</b>.</p>' + instructions(2) : '<p>' + s.tasks[0] + '</p>')}
     ${settingGroup('db', '2. Database connection', [], '', connectionGuide())}
-    ${settingGroup('supabase', '3. Supabase keys', fields.slice(3, 6), s.tasks[2])}
-    ${settingGroup('secrets', '4. Secrets and live switches', fields.slice(6), 'Create two different secrets. For each of the last four values, type <b>false</b> to keep these features off.', generator)}
-    <div class="deploy-note"><b>After all 12 settings</b><p>${s.tasks[3]}</p></div>
+    ${settingGroup(
+      'supabase',
+      '3. Supabase keys',
+      [
+        [
+          'SUPABASE_URL',
+          'Supabase → <b>Connect → Framework</b>. Copy only the project URL, starting with <code>https://</code> and ending in <code>.supabase.co</code>.',
+        ],
+        [
+          'SUPABASE_ANON_KEY',
+          dashboard('Supabase API Keys', 'settings/api-keys') +
+            ' → copy the full <b>Publishable key</b> starting with <code>sb_publishable_</code>.',
+        ],
+        [
+          'SUPABASE_SERVICE_ROLE_KEY',
+          dashboard('Supabase API Keys', 'settings/api-keys') +
+            ' → copy the full <b>Secret key</b> starting with <code>sb_secret_</code>. ' +
+            secret,
+        ],
+      ],
+      instructions(3),
+      '<p>Paste Supabase keys only in your host. Then open section 4.</p>',
+    )}
+    ${settingGroup(
+      'secrets',
+      '4. Secrets and live switches',
+      fields
+        .slice(6)
+        .map(([key, value]) => [
+          key,
+          value === 'false' ? value : 'Click <b>Generate value</b> below, then <b>Copy</b>. ' + secret,
+        ]),
+      instructions(6),
+    )}
+    <div class="deploy-note"><b>After all 12 variables</b><p>${s.tasks[3]}</p></div>
   </div>`
 }
 main.addEventListener('click', async (e) => {
@@ -134,8 +178,8 @@ main.addEventListener('click', async (e) => {
     const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) =>
       n.toString(16).padStart(2, '0'),
     ).join('')
-    const el = document.getElementById('generated')
-    el.innerHTML = commands(secret)
+    const el = e.target.closest('[data-secret]').nextElementSibling
+    el.innerHTML = commands(secret) + '<p>Disappears here in 60 seconds.</p>'
     el.querySelector('button').setAttribute('aria-label', 'Copy generated secret')
     setTimeout(() => {
       if (el.textContent.includes(secret)) el.replaceChildren()

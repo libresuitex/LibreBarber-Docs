@@ -40,7 +40,10 @@ async function copy(button, value) {
     await navigator.clipboard.writeText(value)
     button.textContent = 'Copied'
     if (button.hasAttribute('aria-label'))
-      button.setAttribute('aria-label', button.closest('.setting-row') ? 'Copied ' + value : 'Copied')
+      button.setAttribute(
+        'aria-label',
+        button.closest('.variable') && !button.closest('.generated') ? 'Copied ' + value : 'Copied',
+      )
   } catch {
     const field = document.createElement('textarea')
     field.readOnly = true

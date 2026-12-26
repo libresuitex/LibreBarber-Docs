@@ -1680,3 +1680,44 @@ article:has(.db-guide[data-stage='ready']) .actions {
   border-radius: 10px;
   margin-top: 6px;
 }
+.settings-guide ol {
+  font-size: 14px;
+  margin-block: 12px;
+}
+.settings-guide li {
+  min-height: 28px;
+  margin: 10px 0;
+  padding-left: 38px;
+}
+.setting-row.variable {
+  padding-bottom: 12px;
+}
+.variable > div:first-child {
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 14px;
+}
+.variable > div:first-child button {
+  margin-left: auto;
+}
+.variable > p {
+  margin: 6px 0;
+}
+.variable [data-secret] {
+  background: var(--blue);
+  color: white;
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+.generated .command {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.generated .command button {
+  color: white;
+  padding: 6px;
+}
+.variable > p > b:first-child {
+  display: inline-block;
+  min-width: 54px;
+}
