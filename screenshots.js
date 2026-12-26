@@ -20,7 +20,7 @@ const screens = {
   ],
   editor: [
     'Supabase SQL Editor',
-    'Look for the green Run button. Open a blank query and use the setup script from this guide, not the example query shown here.',
+    'Use a blank query for each file. The green Run button executes the text in your editor. Only copy from the guide.',
   ],
   setup: [
     'Database setup file',
@@ -94,11 +94,11 @@ const screens = {
   ],
 }
 const walkthroughs = {
-  'Get ready': ['gitfront', 'netlify', 'supabase'],
+  'Get ready': ['gitfront', 'supabase'],
   'Copy LibreBarber': ['repo'],
-  'Create a Supabase project': ['project', 'pool'],
+  'Create a Supabase project': ['project'],
   'Prepare the database': ['editor', 'setup'],
-  'Connect Netlify': ['netproject'],
+  'Connect Netlify': ['netlify', 'netproject'],
   'Enter server settings': ['pool', 'netproject'],
   'Set up sign in': ['confirm'],
   'Check the installation': ['home', 'account', 'register'],

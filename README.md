@@ -16,6 +16,8 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 
 **New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. The guide remembers step numbers in this browser.
 
+**When do I connect my GitHub copy to Netlify?** In [Step 5](https://libresuitex.github.io/LibreBarber-Docs/#online/5), after you save the app password. For Steps 1–4, you only need GitHub and Supabase.
+
 **Already prepared but no password?** [Continue from your result](https://libresuitex.github.io/LibreBarber-Docs/#online/4/prepared). The database check only shows a status.
 
 **Seeing “Existing installation detected”?** [Check your database in Step 4](https://libresuitex.github.io/LibreBarber-Docs/#online/4) before running any more setup commands. The check leaves your data and passwords unchanged.

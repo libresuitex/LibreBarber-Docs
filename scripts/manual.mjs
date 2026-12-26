@@ -23,6 +23,11 @@ try {
           panel.querySelector('.screens').outerHTML =
             `<a class="visual-ref" href="#${plate(examples[0])}">See screenshots · ${screens[examples[0]][0]} ↗</a>`
         panel.querySelectorAll('button,.probe').forEach((el) => el.remove())
+        if (s.tool === 'sql' || s.tool === 'owner')
+          panel.insertAdjacentHTML(
+            'afterbegin',
+            `<p><a href="${live}#${id}/${i + 1}">Open this step in LibreBarber Docs</a> for the Copy buttons.</p>`,
+          )
         if (s.tool === 'keys') {
           panel.querySelectorAll('.resource,.hint').forEach((el) => el.remove())
           panel.insertAdjacentHTML(

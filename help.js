@@ -21,18 +21,18 @@ const issues = [
   ],
   [
     'P0001 · Existing installation detected. Nothing was changed.',
-    'Do not delete tables. Open Step 4 and run Check database in a new query. ALREADY PREPARED means you can skip setup. CHECK PROJECT means stop and verify the project.',
+    'Do not delete tables. In Step 4, choose Copy database check. Run that check in a blank query. ALREADY PREPARED means you can skip setup. CHECK PROJECT means stop and verify the project.',
     'online/4',
   ],
   [
     'Should I run with or without RLS?',
-    'For the complete LibreBarber setup file, choose Run without RLS. The file enables row level security itself. If you already chose Run and enable RLS, run Check database first. Leave RLS enabled.',
+    'For the complete LibreBarber setup file, choose Run without RLS. The file enables row level security itself. If you already chose Run and enable RLS, run only the database check first. Leave RLS enabled.',
     'online/4',
   ],
   [
     'I lost the app password (app_password)',
-    'Check database only returns a status. If you see ALREADY PREPARED, choose “I already ran the check” in Step 4. Select ALREADY PREPARED, then “I don’t have it or I’m not sure”. Leave any saved DATABASE_URL private.',
-    'online/4',
+    'ALREADY PREPARED is normal. The check only shows a status. Leave Supabase open and use the link below to continue here. No Netlify account is needed yet.',
+    'online/4/prepared',
   ],
   [
     'Netlify build failed or shows 404',

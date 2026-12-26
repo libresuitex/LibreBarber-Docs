@@ -38,9 +38,10 @@ const paths = {
 }
 
 const ref = '1fb1a721474ef2e78a89c60d7b5cb570a4014214'
-const source = app + '/tree/' + ref
 const zip = app + '/archive/' + ref + '.zip'
 const supa = 'https://supabase.com/dashboard'
+const dashboard = (label, page) =>
+  `<a href="${supa}/project/_/${page}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
 const net = 'https://app.netlify.com/start'
 const mail = 'https://supabase.com/docs/guides/auth/auth-smtp'
 const step = (title, body, tasks, check, links = [], tool = '') => ({
@@ -53,33 +54,26 @@ const step = (title, body, tasks, check, links = [], tool = '') => ({
 })
 const database = step(
   'Create a Supabase project',
-  'Supabase keeps the schedule, manages sign in and stores private payment images.',
+  'Use Supabase for this step. If you already created a project just for this shop, open it and continue.',
   [
-    'Sign in to Supabase with a business email you control. Choose <b>New project</b> and select your organization.',
-    'Name the project after your shop. Pick a nearby region. Generate a database password, save it privately and select <b>Create new project</b>.',
-    'When the project is ready, open <b>Connect → Transaction pooler</b>. Keep this tab open. You will need the address later.',
+    'Open <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase ↗</a>. Select <b>New project</b>. Choose your organization if asked.',
+    'Enter your shop name. Save the <b>Database password</b> in your password manager as “Supabase database password”. You’ll get a separate app password later.',
+    'Pick a nearby region. Review the plan, then choose <b>Create new project</b>. Wait until it finishes.',
   ],
-  'You are looking at a new, empty project dedicated to this shop.',
-  [
-    ['Open Supabase', supa],
-    ['Compare plans', 'https://supabase.com/pricing'],
-  ],
+  'Your shop’s project name appears at the top of Supabase. Leave that tab open.',
 )
 const auth = step(
   'Set up sign in',
   'Tell Supabase exactly where to return people after they confirm an email.',
   [
-    'In Supabase open <b>Authentication → URL Configuration</b>. Set Site URL to your exact public HTTPS address with no final slash.',
-    'Under <b>Redirect URLs</b>, add two entries. Append <code>/account</code> to your site address for the first and <code>/staff/login</code> for the second. Save both.',
-    'Enable email sign in and email confirmation. In <b>Email Templates</b>, replace the bodies of Confirm signup and Reset password with the matching files below. Save each one.',
-    'Use the email listed on your Supabase team for the owner test. Before inviting anyone else, connect a custom SMTP service for outgoing mail and test both messages.',
+    `Open ${dashboard('URL Configuration', 'auth/url-configuration')} in Supabase. Select your shop if asked. Set <b>Site URL</b> to your public HTTPS address without a final slash. Save it.`,
+    'Under <b>Redirect URLs</b>, add your address with <code>/account</code> on the end. Add it again with <code>/staff/login</code> instead. Save both.',
+    `Open ${dashboard('Sign In / Providers', 'auth/providers')}. Make sure <b>Email</b> and <b>Confirm email</b> are enabled.`,
+    `Open ${dashboard('Emails → Templates', 'auth/templates')}. Return here to copy <b>Confirm signup</b>. In Supabase, replace the matching message body and save. Repeat for <b>Reset password</b>.`,
+    'Test with the email you use on the Supabase team. Before inviting anyone else, set up a custom SMTP service to send mail.',
   ],
   'The address matches your site and both email templates have been saved.',
-  [
-    ['Confirmation template', app + '/blob/' + ref + '/supabase/templates/confirmation.html'],
-    ['Reset template', app + '/blob/' + ref + '/supabase/templates/recovery.html'],
-    ['Email limits', mail],
-  ],
+  [['Email limits', mail]],
   'templates',
 )
 const verify = step(
@@ -87,8 +81,8 @@ const verify = step(
   'Make sure the website can reach the shop before adding any real details.',
   [
     'Open the public site in another tab. Check that the homepage loads with reservations paused.',
-    'Enter your homepage below and select <b>Check site</b>. This checks the icon only. Choose <b>Check readiness</b> next. A healthy server returns 204, so the browser may show nothing. If you see 503, open Help.',
-    'On your site, choose <b>My bookings → Create account</b>. Use the owner’s Supabase team email, open the confirmation message and sign in.',
+    'In <b>this guide</b>, enter your homepage and select <b>Check site</b>. This checks the icon. Then select <b>Check readiness</b>. A blank response can be normal. If you see 503, stop and open Help.',
+    'Return to this guide. Select <b>Sign in</b> below the test result. On your shop’s account page, select <b>Create account</b>. Use your Supabase team email. Open the confirmation email and sign in.',
   ],
   'The shop is reachable and your verified account can sign in. Keep bookings and payments disabled.',
   [['Open troubleshooting', '#help']],
@@ -98,24 +92,23 @@ const owner = step(
   'Make yourself the owner',
   'This is the only account that can set prices and give staff access. Use your own verified email.',
   [
-    'Open <b>Authentication → Users</b> in Supabase. Find the account you just confirmed. Check the email carefully, then copy its User UID.',
-    'In the private Supabase SQL Editor, open a new query. Paste the owner script and replace only <code>YOUR_VERIFIED_USER_ID</code> with your UID. Keep the quotes. Run once.',
+    'On this page, click <b>Copy</b> next to <b>First owner SQL</b>.',
+    `Open ${dashboard('SQL Editor', 'sql/new?skip=true')} in Supabase. Check the shop name. Paste into the blank query. Leave it open without running it.`,
+    `Open ${dashboard('Users', 'auth/users')} in another tab. Find your confirmed email in the same project. Copy that user’s UID.`,
+    'Return to the SQL Editor tab. Replace only <code>YOUR_VERIFIED_USER_ID</code> with the UID. Keep the quotes. Click <b>Run</b> once.',
     'Open your site at <b>/staff/login</b>. Sign in with that email and password. Follow the welcome screen. To reopen it, choose <b>Settings → Open guided setup</b>.',
   ],
   'You can open Settings as Owner. Your installation is complete. Review staff access, backups and payment policies before opening reservations.',
-  [
-    ['Open Supabase', supa],
-    ['Shop setup guide', app + '/blob/main/docs/shop-setup.md'],
-  ],
+  [['Shop setup guide', app + '/blob/main/docs/shop-setup.md']],
   'owner',
 )
 const keys = step(
   'Enter server settings',
   'These values connect your website to your database. Keep them in your host’s private settings.',
   [
-    'In Netlify open <b>Project configuration → Environment variables</b>. Add each key below separately, without quotes. Choose the production context and include Functions. Keep private values out of previews and public builds.',
-    'For <b>DATABASE_URL</b>, take the transaction pooler address from Supabase Connect. In the example below, replace <code>PROJECT_REF</code> with the part after <code>postgres.</code> in the username. Replace <code>POOLER_HOST</code> with the hostname between <code>@</code> and <code>:6543</code>. Replace <code>APP_PASSWORD</code> with the result from the setup script.',
-    'In Supabase <b>Project Settings → API Keys</b>, use the publishable key and the server secret key in the two indicated fields. Find the project URL in Connect.',
+    'In your Netlify project, open <b>Project configuration → Environment variables</b>. If your dashboard shows <b>Manage</b>, search there for <b>Environment variables</b>. Add one variable at a time. Use the production context and include Functions. Keep secrets out of previews and public builds.',
+    'In Supabase, choose <b>Connect</b> at the top. Find the <b>Transaction pooler</b> address with port <b>6543</b>. In the example below, replace <code>PROJECT_REF</code> with the part after <code>postgres.</code> in the username, <code>POOLER_HOST</code> with the text between <code>@</code> and <code>:6543</code>, and <code>APP_PASSWORD</code> with the 64 characters you saved when preparing the database.',
+    `Open ${dashboard('API Keys', 'settings/api-keys')} in Supabase. Use the publishable key and secret key in the matching fields. Find the project URL in Connect.`,
     'Use two different random secrets. Leave the live switches off. Save, then start a new production deploy from the Deploys tab so the changes take effect.',
   ],
   'Netlify shows a successful deploy. No secrets were pasted into GitHub, this guide or a support chat.',
@@ -128,28 +121,26 @@ const keys = step(
 paths.online.steps = [
   step(
     'Get ready',
-    'Use a computer and an email address you control. Already have an account with a service? Sign in and skip its registration.',
+    'Start with GitHub and Supabase on a computer. You won’t need Netlify until Step 5.',
     [
-      '<a href="https://github.com/" target="_blank" rel="noopener">Open GitHub ↗</a> and choose <b>Sign up</b>. Confirm your email. GitHub keeps your copy of LibreBarber.',
-      '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Sign up for Netlify ↗</a>. Choose <b>Continue with GitHub</b> and review the access request. Netlify runs your website.',
-      '<a href="https://supabase.com/dashboard/sign-up" target="_blank" rel="noopener">Sign up for Supabase ↗</a>. You can use GitHub or an email address. Supabase stores bookings and manages sign in.',
+      '<a href="https://github.com/" target="_blank" rel="noopener">Open GitHub ↗</a> and sign in. New here? Choose <b>Sign up</b> and confirm your email. GitHub keeps your copy of LibreBarber.',
+      '<a href="https://supabase.com/dashboard/sign-up" target="_blank" rel="noopener">Sign up for Supabase ↗</a> or sign in with your existing account. Supabase stores the shop’s bookings.',
     ],
-    'You can sign in to all three services. Check their free limits before adding a card. Email, backups and extra traffic can cost money.',
+    'You can sign in to GitHub and Supabase. Leave both open. Check plan limits before adding a card.',
     [
-      ['Netlify plans', 'https://www.netlify.com/pricing/'],
       ['Supabase plans', 'https://supabase.com/pricing'],
       ['Try a local demo instead', '#local/1'],
     ],
   ),
   step(
     'Copy LibreBarber',
-    'GitHub calls your own copy a fork. Copy the booking app, not the documentation.',
+    'GitHub calls your own copy a fork. Keep it on GitHub until Step 5.',
     [
       'Sign in to GitHub and select <b>Create your fork</b> below. On the form, choose your account under <b>Owner</b>.',
       'Keep the main branch and select <b>Create fork</b>. A public fork is visible to everyone. Never put passwords in it.',
-      'Look for your account name above the files. Find <code>netlify.toml</code>. This guide covers revision <code>1fb1a72</code>. If your copy is newer, review migration changes before continuing.',
+      'Wait for GitHub to show your copy. Leave the files as they are.',
     ],
-    'The repository address begins with your GitHub username and ends in librebarber.',
+    'Your GitHub username appears above the files, next to the name you chose for your copy.',
     [
       ['Create your fork', app + '/fork'],
       ['View the original app', app],
@@ -158,33 +149,31 @@ paths.online.steps = [
   database,
   step(
     'Prepare the database',
-    'Check your project first, even if you saw “Existing installation detected” (P0001). This check leaves your shop and passwords unchanged.',
+    'Use this guide and Supabase. Leave your GitHub copy alone until the database is ready.',
     [
-      'In Supabase, check the project name. Open <b>SQL Editor</b> and click <b>+</b> for a blank query. Leave your old query alone.',
-      'Click <b>Copy</b> beside <b>Check database</b> below. Paste into the blank query. Click <b>Run</b> with no text selected.',
-      'Look under <b>Results → status</b>. Open the matching result below. Use a separate blank query for each script.',
+      'In the guide, click <b>Copy database check</b>. The check only reports a status.',
+      'In Supabase, check the project name. In <b>SQL Editor</b>, use a blank query. To open one, click the <b>+</b> after the last tab at the top, above the text.',
+      'Paste the full text with Ctrl + V (Mac ⌘ + V). Leave it unselected. Click the green <b>Run</b> once.',
+      'Read <b>Results → status</b>. Return to the guide and select the matching words there.',
     ],
-    'You saved app_password privately and Storage shows merchant-private as private. Keep the uc schema private. Continue to Step 5.',
-    [
-      ['Open Supabase', supa],
-      ['View migrations', source + '/supabase/migrations'],
-    ],
+    'Save the 64-character app password privately before connecting your website. Never share it.',
+    [],
     'sql',
   ),
   step(
     'Connect Netlify',
-    'Netlify builds the website from your GitHub copy. The initial deploy gives you the address for the next steps.',
+    'This is the first time you need Netlify. Have your app password saved before you start. Already imported this fork? Use the existing website and skip to the last instruction.',
     [
-      'Sign in to Netlify. Choose <b>Add new project → Import an existing project</b> or use the link below. Choose GitHub and allow access to your fork.',
-      'Select your copy of LibreBarber, branch <code>main</code>. Keep the included build settings. The build runs <code>npm run build</code> with Node 24 and publishes <code>.next</code>. Do not upload the ZIP as a static site.',
-      'Choose a site name and deploy. Copy your own address ending in <code>.netlify.app</code>. Anyone with the address may see the site. Leave bookings off. A settings error is expected until the next step.',
+      '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Sign up for Netlify ↗</a> with GitHub or sign in. Use the GitHub account that owns your fork.',
+      `Open <a href="${net}" target="_blank" rel="noopener">Netlify’s import page ↗</a>. Select <b>GitHub</b>. Allow Netlify to see your copy of LibreBarber.`,
+      'Select <b>your fork</b> and the <code>main</code> branch. Keep the included build settings. Pick a name, review the plan and deploy once.',
+      'Copy the website address ending in <code>.netlify.app</code>. The website may show a settings error until Step 6.',
     ],
-    'You have a site address beginning with https:// and access to Project configuration.',
+    'You have one Netlify website and its https:// address. Keep reservations off.',
     [
-      ['Connect GitHub to Netlify', net],
+      ['Netlify plans', 'https://www.netlify.com/pricing/'],
       ['Netlify guide', 'https://docs.netlify.com/start/choose-your-path/'],
     ],
-    'deploy',
   ),
   keys,
   auth,
@@ -341,7 +330,7 @@ paths.other.steps = [
     ],
   ),
   database,
-  { ...paths.online.steps[3], check: paths.online.steps[3].check.replace('Step 5', 'Step 4') },
+  { ...paths.online.steps[3], manualPath: 'other/3' },
   {
     ...keys,
     tasks: [

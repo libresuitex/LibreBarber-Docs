@@ -77,7 +77,13 @@ async function checkBrowser(engine, url) {
     })
     assert.equal(captured.length, 26)
     const files = new Set()
-    const hashes = new Set(['#start', '#main', '#help', ...steps.map(([hash]) => '#' + hash)])
+    const hashes = new Set([
+      '#online/4/prepared',
+      '#start',
+      '#main',
+      '#help',
+      ...steps.map(([hash]) => '#' + hash),
+    ])
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(url + '?screen=' + width)
@@ -107,6 +113,8 @@ async function checkBrowser(engine, url) {
           assert.equal(info.title, title)
           assert.equal(info.active, '#' + hash)
         }
+        if (/^online\/[1-4]$/.test(hash))
+          assert.ok(!info.hrefs.some((href) => href.includes('netlify.com')), 'Netlify starts at Step 5')
         for (const href of info.hrefs) {
           if (href.startsWith('#')) assert.ok(hashes.has(href), href)
           else if (!/^https?:/.test(href)) files.add(href)
@@ -155,15 +163,10 @@ async function checkBrowser(engine, url) {
     await page.waitForSelector('article ol a')
     assert.deepEqual(
       await page.locator('article ol a').evaluateAll((links) => links.map((link) => link.href)),
-      [
-        'https://github.com/',
-        'https://app.netlify.com/signup',
-        'https://supabase.com/dashboard/sign-up',
-      ],
+      ['https://github.com/', 'https://supabase.com/dashboard/sign-up'],
     )
-    await page.click('article [data-action="next"]')
     await page.click('article .shot-bar [data-action="expand"]')
-    assert.equal(await page.innerText('dialog .shot-caption strong'), 'Netlify')
+    assert.equal(await page.innerText('dialog .shot-caption strong'), 'GitHub')
     await page.keyboard.press('ArrowRight')
     assert.equal(await page.innerText('dialog .shot-caption strong'), 'Supabase')
     await page.click('dialog .shot-bar [data-action="zoom"]')
@@ -173,56 +176,110 @@ async function checkBrowser(engine, url) {
     assert.equal(await page.innerText('article .shot-caption strong'), 'Supabase')
     await page.setViewportSize({ width: 1280, height: 844 })
     await page.click('aside a[href="#online/4"]')
-    await page.waitForSelector('[data-file="check.sql"]')
-    assert.match(await page.innerText('article'), /Run without RLS/)
-    assert.equal(await page.locator('[data-file]:visible').count(), 1)
+    const db = page.locator('.db-guide')
+    const next = page.locator('.actions .primary')
+    const choose = async (stage) => db.locator('[data-db="' + stage + '"]').click()
+    const back = async () => db.locator('[data-db-back]').click()
+    const safe = async () => {
+      assert.equal(await db.locator('[data-db-file]').count(), 0)
+      assert.equal(await next.isVisible(), false)
+      assert.equal(await page.locator('article a[href*="netlify.com"]').count(), 0)
+    }
     const copySQL = async (file) => {
       const expected = await readFile(file, 'utf8')
-      await page.click('[data-file="' + file + '"]')
+      await db.locator('[data-db-file="' + file + '"]').click()
       await page.waitForFunction((text) => window.copied === text, expected)
+      await db.locator('h2:focus').waitFor()
+      assert.match(await db.innerText('h2'), /copied/)
+      const editor = db.locator('ol a')
+      assert.equal(
+        await editor.getAttribute('href'),
+        'https://supabase.com/dashboard/project/_/sql/new?skip=true',
+      )
+      assert.equal(await editor.getAttribute('target'), '_blank')
+      await db.locator('summary').first().click()
+      assert.match(await db.innerText('.db-tabs'), /Untitled query/)
+      await db.locator('summary').last().click()
+      assert.match(await db.innerText('ol'), /Run without RLS/)
+      await safe()
     }
     await copySQL('check.sql')
-    const choose = async (stage) => page.click('[data-db="' + stage + '"]')
-    const next = page.locator('.actions .primary')
-    assert.equal(await next.isVisible(), false)
     await choose('results')
     await choose('new')
     await copySQL('setup.sql')
+    await choose('setupResult')
+    assert.equal(await db.locator('th').count(), 2)
     await choose('missing')
     await choose('results')
-    for (const stage of ['used', 'partial', 'wait', 'error']) {
+    for (const stage of ['used', 'partial', 'wait']) {
       await choose(stage)
-      assert.equal(await page.locator('[data-file]').count(), 0)
-      await choose('results')
+      await safe()
+      await back()
     }
+    await choose('other')
+    await choose('error')
+    await safe()
     await choose('prepared')
-    assert.match(await page.innerText('.db-guide'), /never shows a password/)
+    assert.match(await db.innerText('p >> nth=0'), /never shows a password/)
+    assert.equal(await db.locator('th').count(), 1)
     await choose('host')
     await choose('unsure')
-    assert.equal(await page.locator('[data-file]').count(), 0)
-    await choose('host')
+    await safe()
+    await back()
     await choose('connected')
-    assert.equal(await page.locator('[data-file]').count(), 0)
-    assert.equal(await page.getAttribute('.db-guide a', 'href'), '#online/6')
+    await safe()
+    assert.equal(await db.locator('a').getAttribute('href'), '#online/6')
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(url + '?guide=' + width + '#online/4/connection')
       await page.waitForSelector('[data-stage="host"]')
-      for (const stage of ['unused', 'replace', 'saved', 'ready']) {
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
-        assert.equal(await next.isVisible(), false)
-        if (stage === 'saved') await copySQL('recover.sql')
-        else assert.equal(await page.locator('[data-file]').count(), 0)
-        await choose(stage)
-      }
+      assert.match(await db.innerText(), /Netlify starts in Step 5/)
+      await safe()
+      await choose('unused')
+      await safe()
+      await choose('unsure')
+      await safe()
+      await back()
+      await choose('replace')
+      await copySQL('recover.sql')
+      await choose('replaceResult')
+      assert.match(await db.innerText('td >> nth=0'), /PASSWORD REPLACED/)
+      await safe()
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      await choose('ready')
       assert.equal(await next.isVisible(), true)
+      assert.match(await next.innerText(), /Step 5 · Connect Netlify/)
     }
-    await page.goto(url + '#online/4/prepared')
+    await page.goto(url + '#other/3/connection')
+    await page.waitForSelector('[data-stage="host"]')
+    assert.doesNotMatch(await db.innerText(), /Netlify/)
+    await choose('connected')
+    assert.equal(await db.locator('a').getAttribute('href'), '#other/4')
+    await page.goto(url + '#online/4')
+    await page.route('**/check.sql', (route) => route.abort(), { times: 1 })
+    await db.locator('[data-db-file]').click()
+    await db.getByText(/Could not load/).waitFor()
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => {
+        throw Error('Blocked')
+      }
+    })
+    await db.locator('[data-db-file]').click()
+    assert.equal(await db.locator('textarea').inputValue(), await readFile('check.sql', 'utf8'))
+    await choose('checkRun')
+    await choose('results')
+    await choose('prepared')
+    await back()
+    await back()
+    await choose('prepared')
+    await page.goto(url + '?direct#online/4/prepared')
     await page.waitForSelector('[data-stage="prepared"]')
-    await choose('saved')
+    await safe()
     await choose('ready')
     await next.click()
     await page.waitForSelector('aside a[href="#online/5"][aria-current]')
+    assert.equal(await page.locator('article a[href="https://app.netlify.com/start"]').count(), 1)
+    assert.equal(await page.locator('article a[href="https://app.netlify.com/signup"]').count(), 1)
     await page.click('aside a[href="#online/6"]')
     await page.waitForSelector('#group-site[open]')
     assert.equal(await page.locator('.setting-row').count(), 12)

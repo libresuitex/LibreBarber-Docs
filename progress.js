@@ -79,8 +79,10 @@ hooks.open = (id, i) => {
     const last = i === total - 1
     const target = last ? missing : i + 1
     next.href = target < 0 ? '#start' : `#${id}/${target + 1}`
+    const label =
+      p.steps[i].tool === 'sql' ? `Step ${target + 1} · ${p.steps[target].title}` : 'Continue'
     next.innerHTML =
-      (last ? (missing < 0 ? 'Finish guide' : 'Next unfinished step') : 'Continue') + icon('ArrowRight')
+      (last ? (missing < 0 ? 'Finish guide' : 'Next unfinished step') : label) + icon('ArrowRight')
   }
   function mark(done) {
     r.done = r.done.filter((n) => n !== i)

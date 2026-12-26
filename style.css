@@ -922,7 +922,8 @@ header nav a[href='#help'] {
     font-size: 12px;
   }
 }
-li a {
+li a,
+.setting-group p a {
   color: var(--blue);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1489,61 +1490,96 @@ body:has(.viewer[open]) {
 .db-guide {
   scroll-margin-top: 24px;
   display: grid;
-  gap: 16px;
-  margin-block: 24px;
+  gap: 15px;
+  margin-top: 24px;
   overflow-wrap: anywhere;
 }
 .db-guide > * {
   min-width: 0;
 }
+.db-place,
+.db-divider {
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 700;
+}
+.db-place {
+  justify-self: start;
+  color: var(--blue);
+  background: var(--fog);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.db-divider {
+  padding-top: 20px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
 .db-guide h2 {
   font-size: 24px;
-  margin: 0;
 }
-.db-guide ol {
-  margin: 0;
-}
+.db-guide ol,
 .db-guide li:first-child {
   margin-top: 0;
 }
+.db-guide ol,
 .db-guide li:last-child {
   margin-bottom: 0;
 }
-.db-guide > button:not(.link) {
+.db-guide :is(a, button).primary,
+.db-guide > button:not([hidden]) {
   display: flex;
-  gap: 8px;
   align-items: center;
-  justify-content: space-between;
-  text-align: left;
+  gap: 12px;
   padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  color: var(--blue);
-  background: white;
   min-height: 48px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 16px;
 }
-.db-guide > button:not(.link):hover {
+.db-guide > button:not(.primary) {
+  justify-content: space-between;
+  color: var(--blue);
+  border: 1px solid var(--line);
+}
+.db-guide > button:not(.primary):hover {
   background: var(--fog);
 }
-.db-guide > button:active {
-  transform: translateY(1px);
+.db-guide summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 9px 0;
 }
-.db-guide .resource button {
-  background: var(--blue);
+.db-tabs {
+  background: #202322;
   color: white;
+  padding: 12px;
+  margin-top: 10px;
   border-radius: 10px;
-  padding: 8px 14px;
+  font-size: 14px;
 }
-.db-guide .resource button:hover {
-  background: var(--ink);
+.db-tabs b {
+  color: white;
+  display: inline-block;
+  padding: 0 9px;
+  margin-inline: 8px;
+  font-size: 20px;
+  border: 2px solid #53edb0;
+  border-radius: 50%;
+}
+.db-feedback:empty,
+.db-nav:empty,
+.db-guide [hidden] {
+  display: none;
 }
 .db-guide textarea {
   width: 100%;
-  max-width: 100%;
-  height: 120px;
+  height: 110px;
+  margin-block: 12px;
 }
 .db-example {
-  margin-block: 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
@@ -1568,17 +1604,17 @@ body:has(.viewer[open]) {
   color: var(--blue);
   font-weight: 700;
 }
-article:has(.db-guide) > .lead,
-article:has(.db-guide) > .screens,
-article:has(.db-guide) > .link,
-article:has(.db-guide:not([data-stage='ready'])) > :is(.mark, .check),
-article:has(.db-guide:not([data-stage='ready'])) .actions .primary {
+article:has(.db-guide) > :is(.lead, .screens, .link, .check, .mark),
+article:has(.db-guide:not([data-stage='ready'])) .actions .primary,
+article:has(.db-guide:not([data-stage='start'])) .actions a:first-child {
   display: none;
 }
-article:has(.db-guide[data-stage='start']) > .screens,
-article:has(.db-guide[data-stage='start']) > .link:first-of-type {
-  display: block;
+article:has(.db-guide) .actions a {
+  min-height: 44px;
+}
+article:has(.db-guide) .actions {
+  margin-top: 10px;
 }
 article:has(.db-guide[data-stage='ready']) .actions {
-  margin-top: 12px;
+  justify-content: flex-end;
 }
