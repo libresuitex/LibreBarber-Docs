@@ -425,3 +425,79 @@ article h1 {
     transition: none !important;
   }
 }
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  counter-reset: instruction;
+}
+li {
+  margin: 16px 0;
+  padding-left: 44px;
+  position: relative;
+  counter-increment: instruction;
+}
+li:before {
+  content: counter(instruction);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--blue);
+  background: var(--fog);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+code {
+  font: 14px/1.6 monospace;
+  border-radius: 4px;
+  padding: 2px 4px;
+  background: #eef1f8;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+b {
+  color: var(--ink);
+}
+.check {
+  display: flex;
+  gap: 12px;
+  background: #edf8ec;
+  color: #184f32;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 24px 0;
+}
+.check svg {
+  margin-top: 2px;
+}
+.check p {
+  color: inherit;
+  font-size: 14px;
+}
+dl {
+  font-size: 14px;
+}
+dl > div {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  border-bottom: 1px solid var(--line);
+}
+dd {
+  margin: 0;
+  color: var(--sub);
+}
+@media (max-width: 700px) {
+  dl > div {
+    display: block;
+    padding: 8px 0;
+  }
+  dd {
+    padding: 8px 4px;
+  }
+}
