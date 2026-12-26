@@ -765,3 +765,177 @@ header nav a[href='#help'] {
     gap: 8px;
   }
 }
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  body {
+    background: white;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    height: 296mm;
+    width: 210mm;
+    break-after: page;
+    position: relative;
+    padding: 13mm 16mm;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 28px;
+  }
+  .foot {
+    position: absolute;
+    left: 16mm;
+    right: 16mm;
+    bottom: 12mm;
+    display: flex;
+    justify-content: space-between;
+    color: var(--sub);
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .sheet h1 {
+    font-size: 30px;
+    margin: 8px 0;
+  }
+  .sheet h2 {
+    font-size: 18px;
+    margin: 24px 0 8px;
+  }
+  .sheet .lead {
+    font-size: 16px;
+    margin: 8px 0 16px;
+  }
+  .sheet figure {
+    padding: 12px;
+    margin: 12px 0;
+  }
+  .sheet .flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+  }
+  .sheet .flow > svg {
+    transform: none;
+  }
+  .sheet .flow > div {
+    display: grid;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+  }
+  .sheet figcaption {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .sheet .photo img {
+    max-height: 260px;
+  }
+  .sheet li {
+    padding-left: 36px;
+    margin: 12px 0;
+  }
+  .sheet li:before {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .sheet .link,
+  .sheet .resource a {
+    min-height: 24px;
+    font-size: 12px;
+  }
+  .sheet a {
+    color: var(--blue);
+  }
+  .sheet .check {
+    margin: 12px 0;
+    padding: 12px;
+  }
+  .sheet dl > div {
+    padding: 4px;
+    display: grid;
+    grid-template-columns: 44% 56%;
+    font-size: 12px;
+  }
+  .sheet dd {
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .sheet code {
+    font-size: 12px;
+  }
+  .sheet .resource,
+  .sheet .command {
+    margin: 6px 0;
+    padding: 5px 12px;
+  }
+  .sheet ol {
+    margin: 16px 0;
+  }
+  .sheet .cover h1 {
+    font-size: 48px;
+  }
+  .contents {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+    font-size: 16px;
+  }
+  .cover img {
+    display: block;
+    margin: 0 auto 20px;
+  }
+}
+@media print {
+  .sheet section:has(dl) figure,
+  .sheet section:has(.command:nth-of-type(5)) figure {
+    display: none;
+  }
+  .sheet .command {
+    margin: 4px 0;
+    padding: 4px 12px;
+  }
+  .sheet .command code {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .brand span {
+    display: none;
+  }
+}
+@media print {
+  .sheet:has(dl) {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .sheet:has(dl) li {
+    font-size: 13px;
+    margin: 8px 0;
+    line-height: 1.5;
+  }
+  .sheet:has(dl) .bar {
+    margin-bottom: 14px;
+  }
+  .sheet:has(dl) dl > div {
+    padding: 3px;
+  }
+  .sheet:has(dl) .hint {
+    margin: 6px 0;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "librebarber-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "manual": "node scripts/manual.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

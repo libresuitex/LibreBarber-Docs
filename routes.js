@@ -136,7 +136,10 @@ paths.online.steps = [
     ],
     'You can sign in to GitHub, Netlify and Supabase.',
     [
-      ['Join GitHub', 'https://github.com/signup'],
+      [
+        'Create a GitHub account',
+        'https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github',
+      ],
       ['Netlify plans', 'https://www.netlify.com/pricing/'],
       ['Supabase plans', 'https://supabase.com/pricing'],
     ],

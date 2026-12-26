@@ -1,7 +1,7 @@
 const main = document.querySelector('main')
 const icon = (name) => `<svg aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>`
 const link = (text, url) =>
-  `<a class="link" href="${url}" target="_blank" rel="noopener noreferrer">${text} ${icon('ArrowUpRight')}</a>`
+  `<a class="link" href="${url}" ${url.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${text} ${icon('ArrowUpRight')}</a>`
 const hooks = {
   home: () => '',
   step: () => '',

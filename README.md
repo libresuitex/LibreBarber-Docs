@@ -1,5 +1,34 @@
 # LibreBarber Docs
 
-Choose a way to run [LibreBarber](https://github.com/libresuitex/librebarber). This independent guide is a static website. Open `index.html` from a local web server. No build or account is required to read it.
+Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barbershop. Pick one guide, follow the pictures and check each step before moving on.
 
-MIT license. Manrope and Phosphor are distributed with their original licenses under `assets`.
+**[Open the installation guide](https://libresuitex.github.io/LibreBarber-Docs/)** · [Download the PDF](https://libresuitex.github.io/LibreBarber-Docs/LibreBarber-Manual.pdf) · [Find a fix](https://libresuitex.github.io/LibreBarber-Docs/#help)
+
+| What would you like to do?                  | Start here                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Try a sample booking without a hosting bill | [Windows, Mac or Linux](https://libresuitex.github.io/LibreBarber-Docs/#local/1) |
+| Put a new shop online                       | [Netlify and Supabase](https://libresuitex.github.io/LibreBarber-Docs/#online/1) |
+| Run a private installation                  | [Docker Compose](https://libresuitex.github.io/LibreBarber-Docs/#docker/1)       |
+| Manage your own Linux server                | [Self-hosting](https://libresuitex.github.io/LibreBarber-Docs/#server/1)         |
+| Use a different web host                    | [Other Node.js hosts](https://libresuitex.github.io/LibreBarber-Docs/#other/1)   |
+
+**New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. The guide remembers step numbers in this browser.
+
+Use the database setup file **only on a fresh Supabase project**. Keep passwords, keys and customer details out of this guide and GitHub. Once you can sign in as the owner, [set up your shop](https://github.com/libresuitex/librebarber/blob/main/docs/shop-setup.md). Keep bookings and payments paused until you finish your launch checks.
+
+## Contribute
+
+[Report a confusing step](https://github.com/libresuitex/LibreBarber-Docs/issues) with the guide name, step number and device. Remove personal details from screenshots.
+
+To edit the guide, use Node.js 24. The site is static. For a local preview, run `python -m http.server 8080 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8080/).
+
+```sh
+npm ci
+npx playwright install chromium
+npm run manual
+npm test
+```
+
+The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 487cb1f](https://github.com/libresuitex/librebarber/tree/487cb1f4fb3d3ea828c9c4ccd89121300421ab87). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. Provider illustrations are simplified. App screenshots use sample data.
+
+[MIT license](LICENSE) · [Manrope](assets/manrope-license.txt) · [Phosphor](assets/phosphor-license.txt)
