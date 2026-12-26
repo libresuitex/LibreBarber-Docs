@@ -297,7 +297,12 @@ async function checkBrowser(engine, url) {
     await page.fill('#pool-user', 'postgres.' + ref)
     assert.equal(await pool.isVisible(), true)
     assert.match(await pool.innerText(), /Add a single variable/)
-    assert.match(await pool.innerText(), /:PASSWORD@/)
+    const instructions = await pool.innerText()
+    assert.match(instructions, /Different value for each deploy context/)
+    assert.match(
+      instructions,
+      /Production.*eye.*far right[\s\S]*:PASSWORD@[\s\S]*eye again[\s\S]*Create variable/,
+    )
     await page.click('#pool-output .setting-row button')
     await page.waitForFunction(() => window.copied === 'DATABASE_URL')
     await page.click('.pool-value button')

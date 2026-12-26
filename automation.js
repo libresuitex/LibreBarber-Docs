@@ -63,15 +63,19 @@ function connectionGuide() {
       <h3>5. Fill in Key</h3>
       <p>Click <b>Copy key</b> here. Switch to ${destination} and paste into <b>Key</b>.</p>
       <div class="setting-row"><div><code>DATABASE_URL</code><button data-copy>Copy key</button></div></div>
-      ${netlify ? '<p>Keep <b>Functions</b> included under Scopes. Use a separate value for <b>Production</b>. Leave preview values empty.</p>' : ''}
+      ${netlify ? '<p>Check <b>Contains secret values</b>. Leave <b>Functions</b> checked. Under <b>Values</b>, select <b>Different value for each deploy context</b>. Fill only <b>Production</b>.</p>' : ''}
       <h3>6. Fill in Value</h3>
       <p>Click <b>Copy template</b> here. Switch back to ${destination}. Paste into ${netlify ? 'the <b>Production</b> value field' : '<b>Value</b>'}. Wait before saving.</p>
       <div class="pool-value"><div><code id="pool-url"></code><button data-copy>Copy template</button></div></div>
       <h3>7. Add the password in ${destination}</h3>
-      <ol><li>In the text you just pasted, find <code>:PASSWORD@</code>.</li>
-      <li>Double-click just the word <b>PASSWORD</b>. Keep the <b>:</b> and <b>@</b>.</li>
-      <li>Paste your 64-character <b>app_password</b> from database setup over that word. Never paste it in this guide.</li>
-      <li>${netlify ? 'Click <b>Create variable</b>.' : 'Save the variable.'}</li></ol>
+      <p>The address contains the word <b>PASSWORD</b> as a temporary marker. Your saved app password goes in that spot.</p>
+      ${netlify ? `<div class="deploy-note"><b>Seeing dots?</b><p>In Netlify, find <b>Production</b> under Values. Click the little <b>eye</b> at the far right of that box to see the address. Keep your screen private.</p></div>` : ''}
+      <ol><li>Find <code>:PASSWORD@</code> in the address. If the word is hidden off to the left, click inside the box and press <b>Home</b>.</li>
+      <li>Copy the 64-character <b>app_password</b> you saved during database setup.</li>
+      <li>Back in ${destination}, drag across just the eight letters <mark>PASSWORD</mark>. Leave the colon and @ outside the selection.</li>
+      <li>Press <b>Ctrl + V</b> (Mac <b>⌘ + V</b>). The rest of the address should stay in place.</li>
+      ${netlify ? '<li>Click the eye again to hide the address. Click <b>Create variable</b> at the bottom left.</li>' : '<li>Save the variable.</li>'}</ol>
+      <p><b>Can’t find PASSWORD?</b> If you already replaced it, skip the edit. If you’re unsure or didn’t save the app password, pause before saving. Never share the address or a screenshot of it.</p>
       <p class="deploy-note">You’re done when <b>DATABASE_URL</b> appears in the variable list. Return here and open <b>3. Supabase keys</b> below.</p>
     </div>
   </section>`
