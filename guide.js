@@ -36,7 +36,7 @@ ${hooks.extra(step, id, i)}
 }
 function render() {
   const [id, n] = location.hash.slice(1).split('/')
-  if (id === 'main') return main.focus()
+  if (id === 'main' && main.querySelector('h1')) return main.focus()
   const i = Number(n || 1) - 1
   main.innerHTML = Object.hasOwn(paths, id)
     ? guide(id, i)
@@ -48,5 +48,9 @@ function render() {
   main.focus({ preventScroll: true })
   window.scrollTo(0, 0)
 }
+document.querySelector('.skip').addEventListener('click', (e) => {
+  e.preventDefault()
+  main.focus()
+})
 window.addEventListener('hashchange', render)
 window.addEventListener('DOMContentLoaded', render)

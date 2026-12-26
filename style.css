@@ -730,3 +730,38 @@ aside nav .done span {
     height: 32px;
   }
 }
+.issue {
+  background: white;
+  padding: 8px 20px;
+  border-radius: 12px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+}
+.issue[open] {
+  padding-bottom: 16px;
+  border-color: #91a9ff;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0;
+}
+.choices h1 {
+  font-size: 36px;
+  margin: 16px 0;
+}
+header nav a[href='#help'] {
+  display: flex;
+}
+@media (max-width: 530px) {
+  header nav a[aria-label='GitHub repository'] {
+    display: none;
+  }
+  .brand {
+    gap: 4px;
+  }
+  header nav {
+    gap: 8px;
+  }
+}
