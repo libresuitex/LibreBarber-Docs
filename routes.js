@@ -107,7 +107,7 @@ const keys = step(
   'These values connect your website to your database. Keep them in your host’s private settings.',
   [
     'In your Netlify project, open <b>Project configuration → Environment variables</b>. If your dashboard shows <b>Manage</b>, search there for <b>Environment variables</b>. Add one variable at a time. Use the production context and include Functions. Keep secrets out of previews and public builds.',
-    'In Supabase, choose <b>Connect</b> at the top. Find the <b>Transaction pooler</b> address with port <b>6543</b>. In the example below, replace <code>PROJECT_REF</code> with the part after <code>postgres.</code> in the username, <code>POOLER_HOST</code> with the text between <code>@</code> and <code>:6543</code>, and <code>APP_PASSWORD</code> with the 64 characters you saved when preparing the database.',
+    'In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set Type to <b>URI</b>. Under <b>Connection parameters</b>, check port 6543. Copy the host and user rows into the online guide’s Database connection section. Paste the generated template into your host’s private Value field. Replace only PASSWORD there with your 64-character app password.',
     `Open ${dashboard('API Keys', 'settings/api-keys')} in Supabase. Use the publishable key and secret key in the matching fields. Find the project URL in Connect.`,
     'Use two different random secrets. Leave the live switches off. Save, then start a new production deploy from the Deploys tab so the changes take effect.',
   ],

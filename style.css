@@ -1471,8 +1471,42 @@ body:has(.viewer[open]) {
 .setting-row button:hover {
   text-decoration: underline;
 }
-#group-db .setting-row p {
-  font-family: monospace;
+.connection h3 {
+  font-size: 18px;
+  margin: 22px 0 8px;
+}
+.connection label {
+  display: block;
+  font-weight: 700;
+  margin-top: 14px;
+}
+.connection input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  min-height: 44px;
+  border: 1px solid var(--sub);
+  border-radius: 8px;
+  margin-top: 4px;
+}
+#pool-message:not(:empty) {
+  margin-top: 12px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.pool-value button {
+  display: block;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 14px;
+}
+.connection textarea {
+  width: 100%;
+}
+#pool-url {
+  display: block;
+  overflow-wrap: anywhere;
   background: #f7f8fc;
   padding: 8px;
   border-radius: 8px;

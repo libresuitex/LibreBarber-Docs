@@ -29,6 +29,8 @@ try {
             `<p><a href="${live}#${id}/${i + 1}">Open this step in LibreBarber Docs</a> for the Copy buttons.</p>`,
           )
         if (s.tool === 'keys') {
+          panel.querySelector('dl > div:nth-child(3) dd').innerHTML =
+            `<a href="${live}#${id}/${i + 1}/connection">Build your database address here</a>`
           panel.querySelectorAll('.resource,.hint').forEach((el) => el.remove())
           panel.insertAdjacentHTML(
             'beforeend',
