@@ -406,27 +406,44 @@ async function checkBrowser(engine, url) {
     await page.fill('#site', 'https://demo:password@shop.example.test')
     await page.click('#inspect')
     assert.match(await page.innerText('#result'), /Remove paths/)
-    const image = await page.evaluate(() => {
-      const c = document.createElement('canvas')
-      c.width = c.height = 192
-      return c.toDataURL().split(',')[1]
+    let result = 'ready'
+    await page.route('https://shop.example.test/**', (r) => {
+      const request = r.request()
+      assert.equal(request.method(), 'GET')
+      assert.equal(request.url(), homepage + '/health/setup?site=' + encodeURIComponent(homepage))
+      assert.ok(!request.headers().cookie)
+      return r.fulfill({
+        json: { librebarber: 1, result },
+        headers: { 'Access-Control-Allow-Origin': new URL(url).origin },
+      })
     })
-    await page.route('https://shop.example.test/**', (r) =>
-      r.fulfill({ contentType: 'image/png', body: Buffer.from(image, 'base64') }),
-    )
     await page.route('https://offline.example.test/**', (r) => r.abort())
     await page.fill('#site', 'https://offline.example.test')
     await page.click('#inspect')
     await page.click('#dest button')
     assert.match(await page.innerText('#test-steps'), /Confirm email address/)
-    await page.fill('#site', 'https://shop.example.test')
-    await page.press('#site', 'Enter')
-    await page.waitForSelector('#dest a')
-    assert.equal(await page.locator('#dest a').count(), 3)
-    await page.click('#origin-help summary')
-    assert.equal(await page.innerText('#origin-value code'), 'https://shop.example.test')
+    await page.fill('#site', homepage)
+    for (const [state, repair] of [
+      ['mode', 'site'],
+      ['database', 'connection'],
+      ['settings', 'supabase'],
+      ['origin', 'address'],
+    ]) {
+      result = state
+      await page.click('#inspect')
+      await page.waitForSelector('#dest a')
+      assert.equal(await page.getAttribute('#dest a', 'href'), '#online/6/' + repair)
+      assert.ok(await page.isHidden('#test-steps'))
+      assert.equal(await page.getAttribute('#result', 'data-state'), 'warning')
+    }
+    assert.equal(await page.innerText('#origin-value code'), homepage)
     await page.click('#origin-value button')
     await page.waitForFunction(() => window.copied === 'https://shop.example.test')
+    result = 'ready'
+    await page.press('#site', 'Enter')
+    await page.waitForSelector('#test-steps')
+    assert.equal(await page.getAttribute('#dest a', 'href'), homepage + '/account')
+    assert.equal(await page.getAttribute('#result', 'data-state'), 'success')
     await page.fill('#site', 'https://shop.example.test/account')
     assert.equal(await page.isVisible('#origin-value'), false)
     await page.click('article a[href="#help"]')

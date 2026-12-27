@@ -1810,3 +1810,20 @@ article .references:has(+ .check[hidden]) {
 #origin-help .command {
   flex-wrap: wrap;
 }
+
+#result[data-state] {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#result[data-state='warning'] {
+  color: #833f09;
+  background: #fff1d8;
+}
+#result[data-state='success'] {
+  color: #145634;
+  background: #def6e8;
+}
+#dest a {
+  overflow-wrap: anywhere;
+}

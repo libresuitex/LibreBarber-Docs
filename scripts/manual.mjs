@@ -41,7 +41,7 @@ try {
         if (s.tool === 'verify')
           panel.insertAdjacentHTML(
             'beforeend',
-            `<p>Use the <a href="${live}#${id}/${i + 1}">website checker</a> to test the public icon. For exact database status use the downloadable checker with Node 24.</p>`,
+            `<p>Use the <a href="${live}#${id}/${i + 1}">website checker</a> to check your site address and database. Confirm email delivery and account access separately.</p>`,
           )
         panel.querySelectorAll('a[download]').forEach((a) => {
           a.href = base + a.getAttribute('href')
