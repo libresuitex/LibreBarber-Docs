@@ -9,6 +9,10 @@ function read() {
       if (Number.isInteger(record?.at) && p.steps[record.at] && Array.isArray(record.done)) {
         saved[id] = {
           at: record.at,
+          variable:
+            Number.isInteger(record.variable) && record.variable >= 0 && record.variable <= settingCount
+              ? record.variable
+              : 0,
           done: [...new Set(record.done.filter((i) => Number.isInteger(i) && p.steps[i]))],
         }
       }
@@ -26,9 +30,15 @@ function write() {
   }
 }
 hooks.href = (id) => '#' + id + '/' + ((saved[id]?.at ?? 0) + 1)
+hooks.launch = () => {
+  const state = saved.online
+  if (!state) return 'Start online setup'
+  if (state.done.length === paths.online.steps.length) return 'Review online setup'
+  return 'Continue at step ' + (state.at + 1)
+}
 hooks.home = () =>
   Object.keys(saved).length
-    ? `<div class="resume"><div><strong>Your guides</strong><p>${persisted ? 'Saved in this browser' : 'Available only in this tab'}. Only step numbers are kept.</p>
+    ? `<div class="resume"><div><strong>Saved progress</strong><p>${persisted ? 'In this browser' : 'Available only in this tab'}. No passwords saved.</p>
  ${Object.entries(saved)
    .map(
      ([id, r]) =>
@@ -42,6 +52,7 @@ main.addEventListener('click', (e) => {
     e.target.closest('#reset') &&
     confirm('Clear the saved steps in this browser? Your actual shop will stay unchanged.')
   ) {
+    shopOrigin = ''
     saved = {}
     write()
     render()
@@ -61,7 +72,7 @@ hooks.open = (id, i) => {
   aside.querySelector('h2').after(status)
   const toggle = document.createElement('button')
   toggle.className = 'mark'
-  article.querySelector('.check').after(toggle)
+  article.querySelector('.check').append(toggle)
   const next = article.querySelector('.actions .primary')
   function paint() {
     status.innerHTML = `<progress max="${total}" value="${r.done.length}" aria-label="Steps completed"></progress><span>${r.done.length} of ${total} done · ${persisted ? 'Saved here' : 'Session only'}</span>`
@@ -73,14 +84,12 @@ hooks.open = (id, i) => {
     })
     const marked = r.done.includes(i)
     toggle.setAttribute('aria-pressed', marked)
-    toggle.innerHTML =
-      icon(marked ? 'CheckCircle' : 'Check') + (marked ? 'Completed · Undo' : 'Mark this step done')
+    toggle.innerHTML = icon(marked ? 'CheckCircle' : 'Check') + (marked ? 'Done · Undo' : 'Mark done')
     const missing = p.steps.findIndex((_, n) => !r.done.includes(n) && n !== i)
     const last = i === total - 1
     const target = last ? missing : i + 1
     next.href = target < 0 ? '#start' : `#${id}/${target + 1}`
-    const label =
-      p.steps[i].tool === 'sql' ? `Step ${target + 1} · ${p.steps[target].title}` : 'Continue'
+    const label = last ? '' : `Step ${target + 1} · ${p.steps[target].title}`
     next.innerHTML =
       (last ? (missing < 0 ? 'Finish guide' : 'Next unfinished step') : label) + icon('ArrowRight')
   }
@@ -95,7 +104,6 @@ hooks.open = (id, i) => {
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey) mark(true)
   })
   paint()
-  const active = aside.querySelector('[aria-current]')
-  const nav = aside.querySelector('nav')
-  if (active) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - 60
+  const settings = article.querySelector('.settings-guide')
+  if (settings) showVariable(settings, Number(settings.dataset.current), false)
 }

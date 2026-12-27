@@ -29,9 +29,14 @@ function visual(s) {
     .join('')}</div><figcaption>${diagram[3]}</figcaption></figure>`
 }
 const instructions = hooks.step
-hooks.step = (s) => {
+hooks.step = (s, id, i) => {
+  const content = instructions(s, id, i)
+  const ids = walkthroughs[s.title]
+  if (!ids) return visual(s) + content
   const gallery = walkthrough(s.title)
-  if (s.tool === 'templates' && !matchMedia('print').matches)
-    return instructions(s).replace('</details>', gallery + '</details>')
-  return gallery ? instructions(s) + gallery : visual(s) + instructions(s)
+  if (matchMedia('print').matches) return content + gallery
+  if (s.tool === 'sql') return content
+  const examples = `<details class="examples"><summary>${icon('Browsers')} View ${ids.length > 1 ? ids.length + ' screenshots' : 'screenshot'} ${icon('CaretDown')}</summary>${gallery}</details>`
+  if (s.tool === 'templates') return content.replace('</details>', examples + '</details>')
+  return content + examples
 }

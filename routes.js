@@ -54,62 +54,63 @@ const step = (title, body, tasks, check, links = [], tool = '') => ({
 })
 const database = step(
   'Create a Supabase project',
-  'Use Supabase for this step. If you already created a project just for this shop, open it and continue.',
+  'This is where your shop will store bookings. Already created a project for this shop? Open it and continue.',
   [
-    'Open <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase ↗</a>. Select <b>New project</b>. Choose your organization if asked.',
-    'Enter your shop name. Save the <b>Database password</b> in your password manager as “Supabase database password”. You’ll get a separate app password later.',
-    'Pick a nearby region. Review the plan, then choose <b>Create new project</b>. Wait until it finishes.',
+    '<a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open Supabase ↗</a> and sign in. New here? <a href="https://supabase.com/dashboard/sign-up" target="_blank" rel="noopener">Create an account ↗</a> first.',
+    'Click <b>New project</b>. Choose your organization if asked.',
+    'Enter your shop name. Save the <b>Database password</b> in your password manager.',
+    'Pick a nearby region, check the plan and click <b>Create new project</b>.',
   ],
-  'Your shop’s project name appears at the top of Supabase. Leave that tab open.',
+  'Wait for your shop’s name to appear at the top of Supabase.',
+  [['Supabase plans', 'https://supabase.com/pricing']],
 )
 const auth = step(
   'Set up sign in',
-  'Use your shop’s website address for these Supabase settings.',
+  'Tell Supabase where to send people after they confirm their email.',
   [
-    `Open ${dashboard('URL Configuration', 'auth/url-configuration')}. Paste your public HTTPS address into <b>Site URL</b> without a final slash. Save.`,
-    'Under <b>Redirect URLs</b>, add that address ending in <code>/account</code>.',
-    'Add a second address ending in <code>/staff/login</code>. Save both.',
-    `In ${dashboard('Sign In / Providers', 'auth/providers')}, enable <b>Email</b> and <b>Confirm email</b>.`,
-    'See <b>Set up custom SMTP to edit templates</b>? Leave both templates unchanged. Continue to the next step.',
+    `Open ${dashboard('URL Configuration', 'auth/url-configuration')}. Set <b>Site URL</b> to your public HTTPS address without a final slash. Save.`,
+    'Under <b>Redirect URLs</b>, add the same address ending in <code>/account</code>.',
+    'Add it again ending in <code>/staff/login</code>. Save both entries.',
+    `In ${dashboard('Sign In / Providers', 'auth/providers')}, turn on <b>Email</b> and <b>Confirm email</b>.`,
+    'Leave both templates unchanged for the owner test. You can skip <b>Set up SMTP</b> for now.',
   ],
-  'For the owner test, use your Supabase team email. Before inviting customers, set up custom SMTP and test both email templates.',
-  [['Supabase email setup', mail]],
+  'You saved the site address and both redirects. Test with the email you used to sign in to Supabase.',
+  [],
   'templates',
 )
 const verify = step(
   'Check the installation',
-  'Use the public homepage address only.',
+  'Check that your website opens, then create your account.',
   [
-    'Open your shop. Check that bookings are paused.',
-    'Here, paste the homepage address and click <b>Check site</b>. This checks the icon.',
-    'Click <b>Check readiness</b>. A blank tab can be normal. For 503, stop and open Help.',
-    'Back here, click <b>Sign in</b>. For <b>Invalid request origin</b>, see Help. Otherwise click <b>Create account</b>.',
-    'Register with the email on your Supabase team.',
+    'Click <b>Check site</b>. This checks the shop icon only.',
+    'Click <b>Check readiness</b>. A blank tab or no page change is normal. If you see <b>503</b>, stop and open Help.',
+    'Return here. Click <b>Sign in</b>, then <b>Create account</b> on your site.',
+    'Use your Supabase sign-in email. Choose a new password for your shop.',
     'In your inbox, click <b>Confirm email address</b> or <b>Confirm your account</b>.',
-    'Return to your shop’s <code>/account</code> page. Sign in with the email and password you just registered.',
+    'Return to <code>/account</code> and sign in with the same email and password.',
   ],
-  'Continue once you can see your account. Keep public bookings paused.',
+  'You can sign in to your shop. Keep bookings paused.',
   [['Open troubleshooting', '#help']],
   'verify',
 )
 const owner = step(
   'Make yourself the owner',
-  'Use the account you just confirmed.',
+  'Use your own verified account. Run this once for a new shop.',
   [
-    'Click <b>Copy</b> beside <b>First owner SQL</b> below.',
-    `Open ${dashboard('SQL Editor', 'sql/new?skip=true')}. Check the project name. Paste into a blank query. Wait before running it.`,
-    `Open ${dashboard('Users', 'auth/users')} in the same project. Find your email and copy your <b>UID</b>.`,
-    'In SQL Editor, replace <code>YOUR_VERIFIED_USER_ID</code> with your UID. Keep the quotes.',
-    'Click <b>Run</b> once. Stop if an error appears.',
-    'Add <code>/staff/login</code> to your shop address. Sign in with the same account.',
+    'Click <b>Copy</b> beside <b>First owner SQL</b>.',
+    `Open ${dashboard('SQL Editor', 'sql/new?skip=true')}. Check your project. Paste into a blank query. Wait before clicking Run.`,
+    `Open ${dashboard('Users', 'auth/users')}. Find your verified email. Copy that account’s <b>UID</b>.`,
+    'In SQL Editor, replace only <code>YOUR_VERIFIED_USER_ID</code> with the UID. Keep the quotes.',
+    'Click <b>Run</b> once. Stop if you see an error.',
+    'Open <code>/staff/login</code> on your website and sign in with the same account.',
   ],
-  'Follow the welcome screen. To reopen it, choose Settings → Open guided setup.',
+  'You can open Settings. Follow the welcome screen to add your services, staff and hours.',
   [['Shop setup guide', app + '/blob/main/docs/shop-setup.md']],
   'owner',
 )
 const keys = step(
   'Enter server settings',
-  'Add 12 variables, one at a time. Skip any you already saved correctly.',
+  'In Netlify, open your project. Choose <b>Project configuration → Environment variables</b>. Skip settings you’ve already saved.',
   [
     'In Netlify, open your project’s <b>Environment variables</b>. Choose <b>Add a variable → Add a single variable</b> for each Key. Enter its Value in Production. Click <b>Create variable</b>.',
     'In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set Type to <b>URI</b>. Under <b>Connection parameters</b>, check port 6543. Copy the host and user rows into the online guide’s Database connection section. Paste the generated template into your host’s private Value field. Replace only PASSWORD there with your 64-character app password.',
@@ -126,30 +127,25 @@ const keys = step(
 paths.online.steps = [
   step(
     'Get ready',
-    'Start with GitHub and Supabase on a computer. You won’t need Netlify until Step 5.',
+    'Start on a computer with an email you control. GitHub will keep your copy of LibreBarber.',
     [
-      '<a href="https://github.com/" target="_blank" rel="noopener">Open GitHub ↗</a> and sign in. New here? Choose <b>Sign up</b> and confirm your email. GitHub keeps your copy of LibreBarber.',
-      '<a href="https://supabase.com/dashboard/sign-up" target="_blank" rel="noopener">Sign up for Supabase ↗</a> or sign in with your existing account. Supabase stores the shop’s bookings.',
+      '<a href="https://github.com/" target="_blank" rel="noopener">Open GitHub ↗</a>. If you have an account, choose <b>Sign in</b>.',
+      'New to GitHub? Choose <b>Sign up</b> and follow the prompts. Confirm your email.',
+      'Leave GitHub open and return to this guide.',
     ],
-    'You can sign in to GitHub and Supabase. Leave both open. Check plan limits before adding a card.',
-    [
-      ['Supabase plans', 'https://supabase.com/pricing'],
-      ['Try a local demo instead', '#local/1'],
-    ],
+    'Your profile picture appears in the top right of GitHub.',
+    [['Try a sample shop instead', '#local/1']],
   ),
   step(
     'Copy LibreBarber',
-    'GitHub calls your own copy a fork. Keep it on GitHub until Step 5.',
+    'GitHub calls your copy a fork. You only need one.',
     [
-      'Sign in to GitHub and select <b>Create your fork</b> below. On the form, choose your account under <b>Owner</b>.',
-      'Keep the main branch and select <b>Create fork</b>. A public fork is visible to everyone. Never put passwords in it.',
-      'Wait for GitHub to show your copy. Leave the files as they are.',
+      `Open <a href="${app}/fork" target="_blank" rel="noopener">Create your fork ↗</a>. Choose your account under <b>Owner</b>.`,
+      'Keep the <b>main</b> branch selected. Click <b>Create fork</b>.',
+      'Wait for the files to appear. Keep passwords out of this public copy.',
     ],
-    'Your GitHub username appears above the files, next to the name you chose for your copy.',
-    [
-      ['Create your fork', app + '/fork'],
-      ['View the original app', app],
-    ],
+    'Your GitHub username appears above the files next to your copy’s name.',
+    [['View the original app', app]],
   ),
   database,
   step(
@@ -167,18 +163,15 @@ paths.online.steps = [
   ),
   step(
     'Connect Netlify',
-    'This is the first time you need Netlify. Have your app password saved before you start. Already imported this fork? Use the existing website and skip to the last instruction.',
+    'Netlify turns your GitHub copy into a website. If you already imported it, go to the last instruction.',
     [
-      '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Sign up for Netlify ↗</a> with GitHub or sign in. Use the GitHub account that owns your fork.',
-      `Open <a href="${net}" target="_blank" rel="noopener">Netlify’s import page ↗</a>. Select <b>GitHub</b>. Allow Netlify to see your copy of LibreBarber.`,
-      'Select <b>your fork</b> and the <code>main</code> branch. Keep the included build settings. Pick a name, review the plan and deploy once.',
-      'Copy the website address ending in <code>.netlify.app</code>. The website may show a settings error until Step 6.',
+      '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Join Netlify ↗</a> or sign in with the GitHub account that owns your copy.',
+      `Open <a href="${net}" target="_blank" rel="noopener">Import a project ↗</a>. Choose <b>GitHub</b> and allow access to your copy.`,
+      'Select your copy and the <b>main</b> branch. Keep the build settings. Choose a name, review the plan and deploy.',
+      'Copy your main address ending in <b>.netlify.app</b>. Keep it for the next steps. The site may show a settings error until Step 6.',
     ],
-    'You have one Netlify website and its https:// address. Keep reservations off.',
-    [
-      ['Netlify plans', 'https://www.netlify.com/pricing/'],
-      ['Netlify guide', 'https://docs.netlify.com/start/choose-your-path/'],
-    ],
+    'You have one website address. Keep the Netlify project open.',
+    [['Netlify plans', 'https://www.netlify.com/pricing/']],
   ),
   keys,
   auth,
@@ -187,7 +180,7 @@ paths.online.steps = [
 ]
 const download = step(
   'Get the files',
-  'Use a computer with Node.js 24. A ZIP file is a packed folder. Extract it before opening anything inside.',
+  'Install Node.js 24, then download and unpack the app. Skip the installation if you already have Node.js 24.',
   [
     'Open <b>Get Node 24</b>. Select a version starting with <b>v24.</b> On Windows, scroll to the prebuilt downloads and choose <b>Windows Installer (.msi)</b> for x64. On a Mac use the .pkg installer. On Linux follow the instructions for your distribution.',
     'Download the LibreBarber ZIP below. On Windows, right click it and choose <b>Extract All</b>. On Mac, double click it. On Linux, choose Extract.',
@@ -204,11 +197,11 @@ paths.local.steps = [
   download,
   step(
     'Start your demo',
-    'Run these lines one at a time. Copy the first line into the command window, press Enter and wait for it to finish. Then repeat with the second line.',
+    'Paste each command into the window you opened. Press Enter after each one.',
     [
-      'The first line downloads the app’s required tools. An internet connection is needed.',
-      'The second starts a sample shop and its own database. Leave this window open. The first start can take a few minutes.',
-      'Open the demo link on this same computer when the window says Ready. Never put this sample site on the public internet.',
+      'Download the tools. Wait until the command finishes.',
+      'Start the sample shop. Leave this window open. The first start can take a few minutes.',
+      'When the window says <b>Ready</b>, click <b>Open demo</b> below. Keep the demo private.',
     ],
     'You see the LibreBarber homepage. If you get an error, keep the window open and check Help.',
     [['Open demo', 'http://127.0.0.1:3000']],
@@ -249,7 +242,7 @@ const operator = step(
   [
     'Register your email at <b>/account</b> on the new site and confirm it. Return to your private command window in the project folder.',
     'Run <code>npm run owner:setup</code>. Enter your verified email and display name. Check the email before typing <code>YES</code>.',
-    'Run the database check. Sign in at <b>/staff/login</b>, then choose Settings → Set up your shop. Keep payments and bookings off until the shop is ready.',
+    'Run the database check. Sign in at <b>/staff/login</b>, then choose Settings → Open guided setup. Keep payments and bookings off until the shop is ready.',
   ],
   'You can access owner settings, and the database check reports a restricted connection.',
   [['Recovery guide', privateGuide + '#backup-and-recovery']],
@@ -338,6 +331,7 @@ paths.other.steps = [
   { ...paths.online.steps[3], manualPath: 'other/3' },
   {
     ...keys,
+    body: 'Add one setting at a time in your host’s private environment variables.',
     tasks: [
       'Find the private environment variables or secrets panel on your host. Add the following settings for the server only.',
       ...keys.tasks.slice(1, 3),

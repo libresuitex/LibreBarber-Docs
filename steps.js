@@ -19,14 +19,101 @@ const tools = {
   keys: () =>
     `<dl>${fields.map(([key, value]) => `<div><dt><code>${key}</code></dt><dd>${value}</dd></div>`).join('')}</dl>`,
 }
-hooks.step = (s) =>
-  s.tool === 'sql' && !matchMedia('print').matches
-    ? tools.sql()
-    : s.tool === 'keys' && !matchMedia('print').matches
-      ? settingsGuide(s)
-      : `<ol>${(s.tasks || []).map((task) => `<li>${task}</li>`).join('')}</ol>${tools[s.tool]?.(s) || ''}`
+function instructionList(tasks) {
+  return '<ol>' + tasks.map((task) => '<li>' + task + '</li>').join('') + '</ol>'
+}
+function downloadGuide() {
+  const systems = [
+    [
+      'Windows',
+      'Choose the <b>Windows Installer (.msi)</b> for your computer. Run the installer.',
+      'Right click the ZIP. Choose <b>Extract All</b>.',
+      'Click the folder address bar, type <code>cmd</code> and press Enter.',
+    ],
+    [
+      'Mac',
+      'Download and run the <b>macOS Installer (.pkg)</b>.',
+      'Double click the ZIP.',
+      'Open Terminal. Type <code>cd</code> and a space, drag the folder into Terminal, then press Return.',
+    ],
+    [
+      'Linux',
+      'Follow the Linux instructions for your distribution.',
+      'Extract the ZIP.',
+      'Open a terminal in this folder.',
+    ],
+  ]
+  return (
+    `<label class="system">Your computer <select id="platform">${systems.map(([name], i) => `<option value="${i}">${name}</option>`).join('')}</select></label>` +
+    systems
+      .map(
+        ([, install, extract, open], i) =>
+          `<div data-os="${i}" ${i ? 'hidden' : ''}>${instructionList([
+            'Open <b>Get Node 24</b> below. Select version <b>24</b>. ' + install,
+            'Click <b>Download app ZIP</b> below. ' + extract,
+            'Open the extracted folder until you see <code>package.json</code>.',
+            open,
+          ])}</div>`,
+      )
+      .join('')
+  )
+}
+main.addEventListener('change', (event) => {
+  if (event.target.id === 'platform')
+    for (const panel of main.querySelectorAll('[data-os]'))
+      panel.hidden = panel.dataset.os !== event.target.value
+})
+hooks.step = (s, id, i) => {
+  const tasks = [...(s.tasks || [])]
+  const screen = !matchMedia('print').matches
+  if (screen && s.tool === 'sql') return tools.sql()
+  if (screen && s.tool === 'keys') return settingsGuide(s)
+  if (screen && s.tool === 'download') return downloadGuide()
+  if (screen && s.tool === 'startLocal') {
+    tasks[0] += commands('npm ci')
+    tasks[1] += commands('npm run dev')
+    return (
+      instructionList(tasks) +
+      '<details class="demo-test"><summary>Optional · Check the demo</summary>' +
+      verification() +
+      '</details>'
+    )
+  }
+  if (screen && id === 'online') {
+    if (i === 4) return instructionList(tasks) + addressField()
+    if (s.tool === 'templates') {
+      const setup = [
+        `Open ${dashboard('URL Configuration', 'auth/url-configuration')}. Paste this into <b>Site URL</b> and save.
+          ${urlRow('Site URL', '')}`,
+        `Under <b>Redirect URLs</b>, add these two addresses separately. Save both.
+          ${urlRow('First address', '/account')}${urlRow('Second address', '/staff/login')}`,
+        tasks[3],
+        tasks[4],
+      ]
+      return (
+        addressField() +
+        '<div data-needs-address hidden>' +
+        instructionList(setup) +
+        '</div><div data-manual>' +
+        instructionList(tasks) +
+        '</div>' +
+        tools.templates()
+      )
+    }
+    if (s.tool === 'owner') {
+      tasks[0] += tools.owner()
+      if (shopOrigin)
+        tasks[5] =
+          'Open <a id="staff-address" target="_blank" rel="noopener noreferrer">Staff sign in ↗</a> and use the same account.'
+      return instructionList(tasks)
+    }
+  }
+  if (screen && s.tool === 'verify')
+    return tools.verify() + '<div id="test-steps" hidden>' + instructionList(tasks.slice(1)) + '</div>'
+  return instructionList(tasks) + (tools[s.tool]?.(s) || '')
+}
 hooks.extra = (s) =>
-  `<div class="check">${icon('CheckCircle')}<div><strong>Before you continue</strong><p>${s.check || 'Open the instructions above.'}</p></div></div>`
+  `<div class="check">${icon('CheckCircle')}<div><strong>Ready to continue?</strong><p>${s.check || 'Open the instructions above.'}</p></div></div>`
 const commands = (...lines) =>
   lines
     .map(
@@ -39,12 +126,10 @@ async function copy(button, value) {
   try {
     await navigator.clipboard.writeText(value)
     button.textContent = 'Copied'
-    if (button.hasAttribute('aria-label'))
-      button.setAttribute(
-        'aria-label',
-        button.closest('.variable') && !button.closest('.generated') ? 'Copied ' + value : 'Copied',
-      )
+    if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', 'Copied')
   } catch {
+    const previous = button.parentElement.nextElementSibling
+    if (previous?.matches('textarea')) previous.remove()
     const field = document.createElement('textarea')
     field.readOnly = true
     field.value = value

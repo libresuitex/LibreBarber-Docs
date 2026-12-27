@@ -94,9 +94,9 @@ const screens = {
   ],
 }
 const walkthroughs = {
-  'Get ready': ['gitfront', 'supabase'],
+  'Get ready': ['gitfront'],
   'Copy LibreBarber': ['repo'],
-  'Create a Supabase project': ['project'],
+  'Create a Supabase project': ['supabase', 'project'],
   'Prepare the database': ['editor', 'setup'],
   'Connect Netlify': ['netlify', 'netproject'],
   'Enter server settings': ['pool', 'netproject'],

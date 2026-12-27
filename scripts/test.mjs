@@ -140,12 +140,17 @@ async function checkBrowser(engine, url) {
     page.once('dialog', (d) => d.accept())
     await page.click('#reset')
     await page.click('.path[href="#local/1"]')
+    for (const [i, label] of [/Windows Installer/, /macOS Installer/, /Linux/].entries()) {
+      await page.selectOption('#platform', String(i))
+      assert.equal(await page.locator('[data-os]:visible').count(), 1)
+      assert.match(await page.innerText('[data-os]:visible'), label)
+    }
     await page.click('.mark')
     assert.equal(await page.getAttribute('.mark', 'aria-pressed'), 'true')
     await page.click('.mark')
     assert.equal(await page.getAttribute('.mark', 'aria-pressed'), 'false')
     await page.click('.actions .primary')
-    await page.waitForSelector('#site')
+    await page.waitForSelector('.demo-test summary')
     await page.locator('[data-copy]').first().click()
     await page.waitForFunction(() => window.copied === 'npm ci')
     await page.reload()
@@ -163,17 +168,20 @@ async function checkBrowser(engine, url) {
     await page.waitForSelector('article ol a')
     assert.deepEqual(
       await page.locator('article ol a').evaluateAll((links) => links.map((link) => link.href)),
-      ['https://github.com/', 'https://supabase.com/dashboard/sign-up'],
+      ['https://github.com/'],
     )
+    await page.selectOption('.jump select', '#online/3')
+    await page.waitForSelector('aside [href="#online/3"][aria-current]', { state: 'attached' })
+    await page.click('article .examples > summary')
     await page.click('article .shot-bar [data-action="expand"]')
-    assert.equal(await page.innerText('dialog .shot-caption strong'), 'GitHub')
-    await page.keyboard.press('ArrowRight')
     assert.equal(await page.innerText('dialog .shot-caption strong'), 'Supabase')
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await page.innerText('dialog .shot-caption strong'), 'New Supabase project')
     await page.click('dialog .shot-bar [data-action="zoom"]')
     assert.equal(await page.locator('dialog .zoomed').count(), 1)
     await page.keyboard.press('Escape')
     await page.waitForSelector('dialog', { state: 'hidden' })
-    assert.equal(await page.innerText('article .shot-caption strong'), 'Supabase')
+    assert.equal(await page.innerText('article .shot-caption strong'), 'New Supabase project')
     await page.setViewportSize({ width: 1280, height: 844 })
     await page.click('aside a[href="#online/4"]')
     const db = page.locator('.db-guide')
@@ -280,17 +288,30 @@ async function checkBrowser(engine, url) {
     await page.waitForSelector('aside a[href="#online/5"][aria-current]')
     assert.equal(await page.locator('article a[href="https://app.netlify.com/start"]').count(), 1)
     assert.equal(await page.locator('article a[href="https://app.netlify.com/signup"]').count(), 1)
-    await page.click('aside a[href="#online/6"]')
-    await page.waitForSelector('#group-site[open]')
+    const homepage = 'https://shop.example.test'
+    await page.fill('#shop-url', homepage + '/')
+    await next.click()
+    const setting = page.locator('.variable:visible')
+    const advance = () => page.click('[data-move="1"]')
+    const pick = (index) => page.selectOption('#variable-picker', String(index))
+    const copied = async (control, value) => {
+      await control.click()
+      await page.waitForFunction((s) => window.copied === s, value)
+    }
+    await page.waitForSelector('#variable-picker')
     assert.equal(await page.locator('.setting-row').count(), 12)
-    await page.locator('#group-site [data-copy]').first().click()
-    await page.waitForFunction(() => window.copied === 'APP_MODE')
-    await page.click('#group-db summary')
-    await page.waitForSelector('#group-db[open]')
+    assert.equal(await setting.count(), 1)
+    assert.equal(await next.isVisible(), false)
+    await copied(setting.locator('[data-copy]').first(), 'APP_MODE')
+    await copied(setting.locator('[data-copy]').last(), 'production')
+    await advance()
+    await copied(setting.locator('[data-copy]').first(), 'APP_ORIGIN')
+    await copied(setting.locator('[data-copy]').last(), homepage)
+    await advance()
     const host = 'aws-1-eu-west-2.pooler.supabase.com'
     const ref = 'abcdefghijklmnopqrst'
     await page.click('.pool-help summary')
-    assert.match(await page.innerText('.pool-help'), /Transaction pooler/)
+    assert.match(await setting.innerText(), /Transaction pooler/)
     const pool = page.locator('#pool-output')
     await page.fill('#pool-host', host)
     assert.equal(await pool.isVisible(), false)
@@ -303,20 +324,21 @@ async function checkBrowser(engine, url) {
       instructions,
       /Production.*eye.*far right[\s\S]*:PASSWORD@[\s\S]*eye again[\s\S]*Create variable/,
     )
-    await page.click('#pool-output .setting-row button')
-    await page.waitForFunction(() => window.copied === 'DATABASE_URL')
-    await page.click('.pool-value button')
+    await copied(pool.locator('button').first(), 'DATABASE_URL')
     const template = `postgresql://urban_runtime.${ref}:PASSWORD@${host}:6543/postgres?sslmode=require`
-    await page.waitForFunction((s) => window.copied === s, template)
-    assert.ok(!(await page.evaluate((ref) => JSON.stringify(localStorage).includes(ref), ref)))
+    await copied(page.locator('.pool-value button'), template)
+    await advance()
+    await copied(page.locator('#project-address button'), 'https://' + ref + '.supabase.co')
+    await page.click('[data-move="-1"]')
     await page.fill('#pool-host', host + '.example.org')
     assert.equal(await pool.isVisible(), false)
     assert.equal(await page.textContent('#pool-url'), '')
+    assert.equal(await page.textContent('#project-address'), '')
     await page.fill('#pool-host', host)
     await page.fill('#pool-user', 'postgresql://postgres.invalid')
     assert.equal(await pool.isVisible(), false)
-    await page.goto(url + '#online/6/connection')
-    await page.waitForSelector('#group-db[open]')
+    await page.evaluate(() => (location.hash = 'online/6/connection'))
+    await page.waitForSelector('#pool-host')
     await page.waitForFunction(() => document.querySelector('#pool-host').value === '')
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 })
@@ -325,9 +347,8 @@ async function checkBrowser(engine, url) {
       assert.equal(await pool.isVisible(), true)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     }
-    await page.goto(url + '#online/6/supabase')
-    await page.waitForSelector('#group-supabase[open]')
-    const rows = page.locator('#group-supabase .variable, #group-secrets .variable')
+    await page.evaluate(() => (location.hash = 'online/6/supabase'))
+    await page.waitForSelector('[data-current="3"]')
     const names = [
       'SUPABASE_URL',
       'SUPABASE_ANON_KEY',
@@ -339,42 +360,48 @@ async function checkBrowser(engine, url) {
       'REMINDERS_ENABLED',
       'PUSH_ENABLED',
     ]
-    assert.equal(await rows.count(), 9)
-    for (let i = 0; i < names.length; i++) {
-      if (i === 3) await page.click('#group-secrets summary')
-      const row = rows.nth(i)
-      await row.locator('button[data-copy]').first().click()
-      await page.waitForFunction((name) => window.copied === name, names[i])
-      assert.match(
-        await row.innerText('p >> nth=0'),
-        [/Framework/, /sb_publishable_/, /sb_secret_/, /Generate value/, /Generate value/][i] ||
-          /Type false/,
-      )
-    }
     const generated = []
-    for (const row of [rows.nth(3), rows.nth(4)]) {
-      await row.locator('[data-secret]').click()
-      const key = await row.locator('.generated code').innerText()
-      assert.match(key, /^[a-f0-9]{64}$/)
-      await row.locator('.generated button').click()
-      await page.waitForFunction((key) => window.copied === key, key)
-      assert.ok(!(await page.evaluate((key) => JSON.stringify(localStorage).includes(key), key)))
-      generated.push(key)
+    for (const [i, name] of names.entries()) {
+      assert.equal(await setting.count(), 1)
+      await copied(setting.locator('button[data-copy]').first(), name)
+      if (i < 3)
+        assert.match(await setting.innerText(), [/Framework/, /sb_publishable_/, /sb_secret_/][i])
+      else if (i < 5) {
+        const button = setting.locator('[data-secret]')
+        await button.click()
+        await page.waitForFunction(() => /^[a-f0-9]{64}$/.test(window.copied))
+        const key = await page.evaluate(() => window.copied)
+        generated.push(key)
+        assert.ok(!(await page.evaluate((key) => document.body.innerText.includes(key), key)))
+        await copied(button, key)
+      } else await copied(setting.locator('button[data-copy]').last(), 'false')
+      await advance()
     }
     assert.notEqual(generated[0], generated[1])
-    await page.click('aside a[href="#online/7"]')
+    const storage = await page.evaluate(() => JSON.stringify(localStorage))
+    for (const value of [...generated, ref, homepage]) assert.ok(!storage.includes(value))
+    assert.equal(await next.isVisible(), true)
+    await next.click()
     await page.waitForSelector('#customer-mail')
+    assert.equal(await page.inputValue('#shop-url'), homepage)
+    const addresses = page.locator('[data-needs-address] [data-copy]')
+    for (const [i, path] of ['', '/account', '/staff/login'].entries())
+      await copied(addresses.nth(i), homepage + path)
+    await page.fill('#shop-url', 'https://password@site.example/')
+    assert.equal(await addresses.first().isVisible(), false)
+    await page.fill('#shop-url', homepage + '/')
     assert.match(await page.innerText('article ol'), /Leave both templates unchanged/)
     assert.equal(await page.locator('[data-file]:visible').count(), 0)
-    await page.click('#customer-mail summary')
+    await page.click('#customer-mail > summary')
     for (const file of ['templates/confirm.txt', 'templates/reset.txt', 'owner.sql']) {
       if (file === 'owner.sql') await page.click('aside a[href="#online/9"]')
-      await page.click('[data-file="' + file + '"]')
-      await page.waitForFunction((value) => window.copied === value, await readFile(file, 'utf8'))
+      await copied(page.locator('[data-file="' + file + '"]'), await readFile(file, 'utf8'))
     }
+    assert.equal(await page.getAttribute('#staff-address', 'href'), homepage + '/staff/login')
     await page.click('aside a[href="#online/8"]')
     await page.waitForSelector('#site')
-    assert.match(await page.innerText('article ol'), /Confirm email address/)
+    assert.equal(await page.inputValue('#site'), homepage)
+    assert.ok(await page.isHidden('#test-steps'))
     await page.fill('#site', 'https://demo:password@shop.example.test')
     await page.click('#inspect')
     assert.match(await page.innerText('#result'), /Remove paths/)
@@ -386,6 +413,11 @@ async function checkBrowser(engine, url) {
     await page.route('https://shop.example.test/**', (r) =>
       r.fulfill({ contentType: 'image/png', body: Buffer.from(image, 'base64') }),
     )
+    await page.route('https://offline.example.test/**', (r) => r.abort())
+    await page.fill('#site', 'https://offline.example.test')
+    await page.click('#inspect')
+    await page.click('#dest button')
+    assert.match(await page.innerText('#test-steps'), /Confirm email address/)
     await page.fill('#site', 'https://shop.example.test')
     await page.press('#site', 'Enter')
     await page.waitForSelector('#dest a')
@@ -398,6 +430,18 @@ async function checkBrowser(engine, url) {
     assert.equal(await page.isVisible('#origin-value'), false)
     await page.click('article a[href="#help"]')
     await page.waitForSelector('#search')
+    await page.goto(url + '?fresh#online/6/secrets')
+    await page.waitForSelector('[data-current="6"]')
+    await pick(1)
+    assert.equal(await page.inputValue('#shop-url'), '')
+    await pick(8)
+    await page.reload()
+    await page.waitForSelector('[data-current="8"]')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.selectOption('.jump select', '#online/3')
+    await page.waitForSelector('article a[href="https://supabase.com/dashboard/sign-up"]')
+    assert.ok(await page.locator('aside nav').isHidden())
+    await page.setViewportSize({ width: 1280, height: 844 })
     await page.addInitScript(() =>
       Object.defineProperty(window, 'localStorage', {
         get() {

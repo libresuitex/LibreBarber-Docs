@@ -41,7 +41,7 @@ const websiteLater = () =>
   netlifyPath() ? 'Netlify starts in <b>Step 5</b>. Keep your fork on GitHub for now.' : ''
 const databaseSteps = {
   start: () => `${here('Check your database')}
-    <p>Click <b>Copy database check</b> below. The check shows a status only. ${websiteLater()}</p>
+    <p>Start with a check. It shows one status and leaves your data unchanged. ${websiteLater()}</p>
     ${dbCopy('start')}
     <div class="db-divider">Already have a result?</div>
     ${dbChoice('prepared', 'I see ALREADY PREPARED')}${dbChoice('results', 'I see another result')}`,
@@ -125,7 +125,7 @@ function advanceDatabase(panel, stage, back = false) {
   panel.dataset.stage = stage
   panel.innerHTML = databasePanel(stage)
   panel.querySelector('h2').focus({ preventScroll: true })
-  panel.scrollIntoView({ block: 'start' })
+  if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' })
 }
 async function copyDatabaseFile(panel, button) {
   const [file, , next] = dbFiles[panel.dataset.stage]
