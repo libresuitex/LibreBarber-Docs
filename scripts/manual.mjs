@@ -23,18 +23,19 @@ try {
           panel.querySelector('.screens').outerHTML =
             `<a class="visual-ref" href="#${plate(examples[0])}">See screenshots · ${screens[examples[0]][0]} ↗</a>`
         panel.querySelectorAll('button,.probe').forEach((el) => el.remove())
-        if (s.tool === 'sql' || s.tool === 'owner')
+        if (s.tool === 'sql')
           panel.insertAdjacentHTML(
             'afterbegin',
             `<p><a href="${live}#${id}/${i + 1}">Open this step in LibreBarber Docs</a> for the Copy buttons.</p>`,
           )
+        if (s.tool === 'owner') panel.querySelector('details')?.setAttribute('open', '')
         if (s.tool === 'keys') {
           panel.querySelector('dl > div:nth-child(3) dd').innerHTML =
-            `<a href="${live}#${id}/${i + 1}/connection">Build your database address here</a>`
+            `<a href="${live}#${id}/${i + 1}/connection">Copy your host here</a>`
           panel.querySelectorAll('.resource,.hint').forEach((el) => el.remove())
           panel.insertAdjacentHTML(
             'beforeend',
-            `<p class="hint">Use a password manager for the two secrets, or generate each in the <a href="${live}#${id}/${i + 1}">interactive guide</a>.</p>`,
+            `<p class="hint">Generate both secrets and the owner code separately in the <a href="${live}#${id}/${i + 1}">interactive guide</a>.</p>`,
           )
         }
         if (s.tool === 'verify')
@@ -77,7 +78,7 @@ try {
       )
     }
     html.unshift(
-      `<section class="cover" id="contents"><img width="310" src="assets/handbook.svg" alt=""><div class="eyebrow">LibreSuiteX · LibreBarber 1fb1a72</div><h1>Installation manual</h1><p class="lead">Choose one path. Use the links for the latest provider screens, setup files and tools.</p>${toc}<div class="check"><p>Keep private keys in your password manager. Never write passwords on a shared copy of this guide.</p></div><a href="${live}">libresuitex.github.io/LibreBarber-Docs/</a></section>`,
+      `<section class="cover" id="contents"><img width="310" src="assets/handbook.svg" alt=""><div class="eyebrow">LibreSuiteX · LibreBarber ${ref.slice(0, 7)}</div><h1>Installation manual</h1><p class="lead">Choose one path. Use the links for the latest provider screens, setup files and tools.</p>${toc}<div class="check"><p>Keep private keys in your password manager. Never write passwords on a shared copy of this guide.</p></div><a href="${live}">libresuitex.github.io/LibreBarber-Docs/</a></section>`,
     )
     document.title = 'LibreBarber installation manual'
     document.body.innerHTML = html

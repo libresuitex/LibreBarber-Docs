@@ -31,12 +31,15 @@ function refreshAddress() {
     code.closest('.address-line').querySelector('textarea')?.remove()
   }
   const login = main.querySelector('#staff-address')
-  if (login && shopOrigin) login.href = shopOrigin + '/staff/login'
+  if (login && shopOrigin) login.href = shopOrigin + '/staff/login?setup=owner'
 }
 function fillAddress(id) {
   if (id !== 'online') return
   const input = main.querySelector('#shop-url, #site')
-  if (main.querySelector('[data-manual]'))
+  if (
+    main.querySelector('#customer-mail [data-manual], article [data-manual]') &&
+    main.querySelector('#customer-mail')
+  )
     main.querySelector('.lead').textContent =
       'Enter your homepage to get the three addresses to copy into Supabase.'
 

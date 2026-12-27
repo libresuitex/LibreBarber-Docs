@@ -299,7 +299,7 @@ async function checkBrowser(engine, url) {
       await page.waitForFunction((s) => window.copied === s, value)
     }
     await page.waitForSelector('#variable-picker')
-    assert.equal(await page.locator('.setting-row').count(), 12)
+    assert.equal(await page.locator('.setting-row').count(), 10)
     assert.equal(await setting.count(), 1)
     assert.equal(await next.isVisible(), false)
     await copied(setting.locator('[data-copy]').first(), 'APP_MODE')
@@ -310,7 +310,6 @@ async function checkBrowser(engine, url) {
     await advance()
     const host = 'aws-1-eu-west-2.pooler.supabase.com'
     const ref = 'abcdefghijklmnopqrst'
-    await page.click('.pool-help summary')
     assert.match(await setting.innerText(), /Transaction pooler/)
     const pool = page.locator('#pool-output')
     await page.fill('#pool-host', host)
@@ -320,13 +319,10 @@ async function checkBrowser(engine, url) {
     assert.match(await pool.innerText(), /Add a single variable/)
     const instructions = await pool.innerText()
     assert.match(instructions, /Different value for each deploy context/)
-    assert.match(
-      instructions,
-      /Production.*eye.*far right[\s\S]*:PASSWORD@[\s\S]*eye again[\s\S]*Create variable/,
-    )
-    await copied(pool.locator('button').first(), 'DATABASE_URL')
-    const template = `postgresql://urban_runtime.${ref}:PASSWORD@${host}:6543/postgres?sslmode=require`
-    await copied(page.locator('.pool-value button'), template)
+    assert.match(instructions, /Contains secret values|Production/)
+    assert.doesNotMatch(instructions, /:PASSWORD@|postgresql:|Copy template/)
+    await copied(pool.locator('button').first(), 'SUPABASE_POOLER_HOST')
+    await copied(page.locator('.pool-value button'), host)
     await advance()
     await copied(page.locator('#project-address button'), 'https://' + ref + '.supabase.co')
     await page.click('[data-move="-1"]')
@@ -347,26 +343,26 @@ async function checkBrowser(engine, url) {
       assert.equal(await pool.isVisible(), true)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     }
+    await pick(4)
+    await copied(setting.locator('[data-copy]').first(), 'APP_DATABASE_PASSWORD')
+    assert.match(await setting.innerText(), /app_password/)
+    assert.equal(await setting.locator('input').count(), 0)
     await page.evaluate(() => (location.hash = 'online/6/supabase'))
-    await page.waitForSelector('[data-current="3"]')
+    await page.waitForSelector('[data-current="5"]')
     const names = [
-      'SUPABASE_URL',
       'SUPABASE_ANON_KEY',
       'SUPABASE_SERVICE_ROLE_KEY',
       'SESSION_SECRET',
       'MAINTENANCE_JOB_SECRET',
-      'ALLOW_LIVE_RESERVATIONS',
-      'ALLOW_LIVE_GCASH',
-      'REMINDERS_ENABLED',
-      'PUSH_ENABLED',
+      'OWNER_SETUP_CODE',
     ]
     const generated = []
     for (const [i, name] of names.entries()) {
       assert.equal(await setting.count(), 1)
       await copied(setting.locator('button[data-copy]').first(), name)
-      if (i < 3)
-        assert.match(await setting.innerText(), [/Framework/, /sb_publishable_/, /sb_secret_/][i])
-      else if (i < 5) {
+      if (i < 2) assert.match(await setting.innerText(), [/sb_publishable_/, /sb_secret_/][i])
+      else {
+        if (i === 4) assert.match(await setting.innerText(), /password manager/)
         const button = setting.locator('[data-secret]')
         await button.click()
         await page.waitForFunction(() => /^[a-f0-9]{64}$/.test(window.copied))
@@ -374,10 +370,10 @@ async function checkBrowser(engine, url) {
         generated.push(key)
         assert.ok(!(await page.evaluate((key) => document.body.innerText.includes(key), key)))
         await copied(button, key)
-      } else await copied(setting.locator('button[data-copy]').last(), 'false')
+      }
       await advance()
     }
-    assert.notEqual(generated[0], generated[1])
+    assert.equal(new Set(generated).size, 3)
     const storage = await page.evaluate(() => JSON.stringify(localStorage))
     for (const value of [...generated, ref, homepage]) assert.ok(!storage.includes(value))
     assert.equal(await next.isVisible(), true)
@@ -393,11 +389,16 @@ async function checkBrowser(engine, url) {
     assert.match(await page.innerText('article ol'), /Leave both templates unchanged/)
     assert.equal(await page.locator('[data-file]:visible').count(), 0)
     await page.click('#customer-mail > summary')
-    for (const file of ['templates/confirm.txt', 'templates/reset.txt', 'owner.sql']) {
-      if (file === 'owner.sql') await page.click('aside a[href="#online/9"]')
+    for (const file of ['templates/confirm.txt', 'templates/reset.txt']) {
       await copied(page.locator('[data-file="' + file + '"]'), await readFile(file, 'utf8'))
     }
-    assert.equal(await page.getAttribute('#staff-address', 'href'), homepage + '/staff/login')
+    await page.click('aside a[href="#online/9"]')
+    assert.equal(
+      await page.getAttribute('#staff-address', 'href'),
+      homepage + '/staff/login?setup=owner',
+    )
+    assert.doesNotMatch(await page.innerText('article'), /SQL|UID/)
+    assert.match(await page.innerText('article'), /Owner setup code/)
     await page.click('aside a[href="#online/8"]')
     await page.waitForSelector('#site')
     assert.equal(await page.inputValue('#site'), homepage)
@@ -431,7 +432,7 @@ async function checkBrowser(engine, url) {
     await page.click('article a[href="#help"]')
     await page.waitForSelector('#search')
     await page.goto(url + '?fresh#online/6/secrets')
-    await page.waitForSelector('[data-current="6"]')
+    await page.waitForSelector('[data-current="7"]')
     await pick(1)
     assert.equal(await page.inputValue('#shop-url'), '')
     await pick(8)

@@ -46,7 +46,7 @@ const issues = [
   ],
   [
     'The site is down or /health/ready returns 503',
-    'Check /health/live first. If that works, confirm the database is running, all migrations finished and DATABASE_URL uses urban_runtime.PROJECT_REF with the transaction pooler host and port 6543. Check both Supabase keys and SESSION_SECRET. Save and redeploy.',
+    'Check /health/live first. If that works, confirm the database is running, all migrations finished and the host, project address and app password match your Supabase project. If you use DATABASE_URL, it takes priority. Check both Supabase keys and SESSION_SECRET. Save and redeploy.',
     'online/6',
   ],
   [

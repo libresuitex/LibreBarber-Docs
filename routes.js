@@ -37,7 +37,7 @@ const paths = {
   },
 }
 
-const ref = '1fb1a721474ef2e78a89c60d7b5cb570a4014214'
+const ref = '09e9aec18aad98b90bac6131101a3ad417e92f0d'
 const zip = app + '/archive/' + ref + '.zip'
 const supa = 'https://supabase.com/dashboard'
 const dashboard = (label, page) =>
@@ -95,14 +95,12 @@ const verify = step(
 )
 const owner = step(
   'Make yourself the owner',
-  'Use your own verified account. Run this once for a new shop.',
+  'Use the account you verified in Step 8. Have your owner setup code ready.',
   [
-    'Click <b>Copy</b> beside <b>First owner SQL</b>.',
-    `Open ${dashboard('SQL Editor', 'sql/new?skip=true')}. Check your project. Paste into a blank query. Wait before clicking Run.`,
-    `Open ${dashboard('Users', 'auth/users')}. Find your verified email. Copy that account’s <b>UID</b>.`,
-    'In SQL Editor, replace only <code>YOUR_VERIFIED_USER_ID</code> with the UID. Keep the quotes.',
-    'Click <b>Run</b> once. Stop if you see an error.',
-    'Open <code>/staff/login</code> on your website and sign in with the same account.',
+    'Open <b>/staff/login?setup=owner</b> on your website. Look for <b>Set up my shop</b>.',
+    'Enter your shop email and password. Paste the <b>Owner setup code</b> you saved in Step 6.',
+    'Click <b>Set up my shop</b> once. Wait for the welcome screen.',
+    'After setup, remove <b>OWNER_SETUP_CODE</b> from your host and redeploy. Use <b>/staff/login</b> for future visits.',
   ],
   'You can open Settings. Follow the welcome screen to add your services, staff and hours.',
   [['Shop setup guide', app + '/blob/main/docs/shop-setup.md']],
@@ -110,12 +108,12 @@ const owner = step(
 )
 const keys = step(
   'Enter server settings',
-  'In Netlify, open your project. Choose <b>Project configuration → Environment variables</b>. Skip settings you’ve already saved.',
+  'In Netlify, open your project. Choose <b>Project configuration → Environment variables</b>. Create one variable at a time. Keep existing values. Older copies need the app update in Step 2.',
   [
     'In Netlify, open your project’s <b>Environment variables</b>. Choose <b>Add a variable → Add a single variable</b> for each Key. Enter its Value in Production. Click <b>Create variable</b>.',
-    'In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set Type to <b>URI</b>. Under <b>Connection parameters</b>, check port 6543. Copy the host and user rows into the online guide’s Database connection section. Paste the generated template into your host’s private Value field. Replace only PASSWORD there with your 64-character app password.',
+    'In Supabase choose <b>Connect → Direct → Transaction pooler</b>. Under Connection parameters, copy the host for port 6543. Enter the saved app password separately. A working DATABASE_URL takes precedence.',
     `In Supabase, copy the project URL from Connect → Framework. Open ${dashboard('API Keys', 'settings/api-keys')} for the publishable and secret keys. Keep secrets in Production with Functions access.`,
-    'In Netlify, open <b>Deploys → Trigger deploy → Deploy project</b>. Wait for the new deploy to finish.',
+    'For a new shop, save the owner code privately. Keep bookings and payments off. In Netlify, open <b>Deploys → Trigger deploy → Deploy project</b>. Wait for the new deploy to finish.',
   ],
   'Continue when Netlify shows a successful deploy.',
   [
@@ -138,7 +136,7 @@ paths.online.steps = [
   ),
   step(
     'Copy LibreBarber',
-    'GitHub calls your copy a fork. You only need one.',
+    'GitHub calls your copy a fork. You only need one. If you made a copy earlier, open it and choose <b>Sync fork → Update branch</b> if available. Stop if GitHub reports conflicts.',
     [
       `Open <a href="${app}/fork" target="_blank" rel="noopener">Create your fork ↗</a>. Choose your account under <b>Owner</b>.`,
       'Keep the <b>main</b> branch selected. Click <b>Create fork</b>.',
@@ -335,7 +333,7 @@ paths.other.steps = [
     tasks: [
       'Find the private environment variables or secrets panel on your host. Add the following settings for the server only.',
       ...keys.tasks.slice(1, 3),
-      'Set two separate secrets. Leave the live switches off. Save, build and restart with your provider. Schedule npm run maintenance every 15 minutes using the same private server environment.',
+      'Save the owner code in your password manager. Leave the live switches off. Save, build and restart with your provider. Schedule npm run maintenance every 15 minutes using the same private server environment.',
     ],
     check: 'Your host reports a successful build and a running web service.',
     links: keys.links.slice(1),

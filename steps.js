@@ -1,19 +1,14 @@
 const fields = [
   ['APP_MODE', 'production'],
-  ['APP_ORIGIN', 'The exact public homepage, including https://. No final slash or /account.'],
-  [
-    'DATABASE_URL',
-    'postgresql://urban_runtime.PROJECT_REF:APP_PASSWORD@POOLER_HOST:6543/postgres?sslmode=require',
-  ],
-  ['SUPABASE_URL', 'Your Supabase project URL'],
+  ['APP_ORIGIN', 'Your main https:// address without a final slash.'],
+  ['SUPABASE_POOLER_HOST', 'Host from Transaction pooler, port 6543'],
+  ['SUPABASE_URL', 'Your project URL ending in .supabase.co'],
+  ['APP_DATABASE_PASSWORD', 'The app_password you saved in database setup'],
   ['SUPABASE_ANON_KEY', 'Your publishable key'],
-  ['SUPABASE_SERVICE_ROLE_KEY', 'Your secret key, for the server only'],
-  ['SESSION_SECRET', 'A random 64 character password'],
-  ['MAINTENANCE_JOB_SECRET', 'A different random 64 character password'],
-  ['ALLOW_LIVE_RESERVATIONS', 'false'],
-  ['ALLOW_LIVE_GCASH', 'false'],
-  ['REMINDERS_ENABLED', 'false'],
-  ['PUSH_ENABLED', 'false'],
+  ['SUPABASE_SERVICE_ROLE_KEY', 'Your secret key'],
+  ['SESSION_SECRET', 'A new random secret'],
+  ['MAINTENANCE_JOB_SECRET', 'A different random secret'],
+  ['OWNER_SETUP_CODE', 'Generate a private owner code. Save it for first sign-in.'],
 ]
 const tools = {
   keys: () =>
@@ -101,11 +96,11 @@ hooks.step = (s, id, i) => {
       )
     }
     if (s.tool === 'owner') {
-      tasks[0] += tools.owner()
-      if (shopOrigin)
-        tasks[5] =
-          'Open <a id="staff-address" target="_blank" rel="noopener noreferrer">Staff sign in ↗</a> and use the same account.'
-      return instructionList(tasks)
+      tasks[0] =
+        '<span data-needs-address hidden><a id="staff-address" target="_blank" rel="noopener noreferrer">Open owner setup ↗</a> on your own website.</span><span data-manual>' +
+        tasks[0] +
+        '</span>'
+      return addressField() + instructionList(tasks) + tools.owner()
     }
   }
   if (screen && s.tool === 'verify')

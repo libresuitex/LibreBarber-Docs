@@ -1,33 +1,39 @@
 // Positions refer to the same ordered list printed in the manual.
 const groups = [
   ['Website', 0, 2],
-  ['Database connection', 2, 3],
-  ['Supabase keys', 3, 6],
-  ['Secrets and switches', 6, 12],
+  ['Database', 2, 5],
+  ['Supabase keys', 5, 7],
+  ['Private values', 7, 10],
 ]
 const settingCount = fields.length
 const settingLabels = [
   'Website mode',
   'Website address',
-  'Database connection',
+  'Database host',
   'Supabase address',
+  'App password',
   'Publishable key',
   'Secret key',
   'Session secret',
   'Maintenance secret',
-  'Bookings',
-  'GCash',
-  'Reminders',
-  'Notifications',
+  'Owner setup code',
 ]
 function startingVariable(id) {
   const section = location.hash.split('/')[2]
-  const links = { site: 0, connection: 2, supabase: 3, secrets: 6, deploy: settingCount }
+  const links = {
+    site: 0,
+    connection: 2,
+    supabase: 5,
+    secrets: 7,
+    owner: 9,
+    address: 1,
+    deploy: settingCount,
+  }
   return Object.hasOwn(links, section) ? links[section] : (saved[id]?.variable ?? 0)
 }
 const copyLine = (value, label) =>
   `<div class="copy-line"><code>${value}</code><button data-copy>${icon('Copy')}${label}</button></div>`
-const privateSetting = (index) => [2, 5, 6, 7].includes(index)
+const privateSetting = (index) => [4, 6, 7, 8, 9].includes(index)
 function settingValue(index, netlify) {
   switch (index) {
     case 1:
@@ -37,13 +43,16 @@ function settingValue(index, netlify) {
     case 3:
       return `<div id="project-address" hidden></div><p id="project-hint">In Supabase, open <b>Connect → Framework</b>. Copy just the URL from <code>https://</code> through <code>.supabase.co</code>.</p>`
     case 4:
-    case 5: {
-      const key = index === 4 ? 'Publishable' : 'Secret'
+      return '<p>Paste the <b>app_password</b> you saved in Step 4 directly into the private value field. It has 64 characters. The website builds the connection for you.</p><details><summary>Missing this password?</summary><p>Keep any working connection. For a new shop, return to the database check before replacing anything.</p></details>'
+    case 5:
+    case 6: {
+      const key = index === 5 ? 'Publishable' : 'Secret'
       return `<p>Open ${dashboard('Supabase API Keys', 'settings/api-keys')}. Copy the full <b>${key} key</b> starting with <code>sb_${key.toLowerCase()}_</code>. Paste it only in ${netlify ? 'Netlify' : 'your host'}.</p>`
     }
-    case 6:
     case 7:
-      return `<button class="make-secret" data-secret>Generate and copy value</button><div class="generated" role="status"></div><p class="hint">Use a different value for each secret. Keep existing secrets if already set.</p>`
+    case 8:
+    case 9:
+      return `<button class="make-secret" data-secret>Generate and copy value</button><div class="generated" role="status"></div><p class="hint">${index === 9 ? 'Save this same code in your password manager as <b>Owner setup code</b>. You need it once in Step 9. Anyone with this code and a verified account can claim an empty shop.' : 'Keep the existing value if already saved.'}</p>`
     default:
       return copyLine(fields[index][1], 'Copy value')
   }
@@ -60,26 +69,18 @@ function settingCard(index, netlify) {
     : ''
   const form = `<div class="setting-row">${setup}
  <h3>Paste into Key</h3>${copyLine(key, 'Copy key')}${privacy}
- <h3>Paste into ${value}</h3>${index === 2 ? databaseValue(netlify) : settingValue(index, netlify)}
+ <h3>Paste into ${value}</h3>${index === 2 ? '<div class="pool-value copy-line"><code id="pool-url"></code><button data-copy>Copy value</button></div>' : settingValue(index, netlify)}
  <p class="save-instruction">${save}</p></div>`
   return index === 2 ? connectionGuide(form) : form
 }
 function connectionGuide(form) {
   return `<section class="connection">
- <p>In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set <b>Type</b> to <b>URI</b>. Check for port <b>6543</b>.</p>
- <details class="pool-help"><summary>Where are host and user?</summary>
- <p>Under <b>Connection parameters</b>, use the copy icon on the right of each row. Host comes first, user comes last. Skip <b>Copy all</b>.</p></details>
+ <p>Already using a working <b>DATABASE_URL</b>? Keep it and skip the host and app password.</p><p>In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set <b>Type</b> to <b>URI</b>. Check for port <b>6543</b>.</p>
+ <p>Under <b>Connection parameters</b>, copy only <b>host</b> and <b>user</b> below. Never paste a password.</p>
  <label>Paste host here<input id="pool-host" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="…pooler.supabase.com"></label>
  <label>Paste user here<input id="pool-user" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="postgres.…"></label>
  <p role="status" id="pool-message"></p>
  <div id="pool-output" hidden>${form}</div></section>`
-}
-function databaseValue(netlify) {
-  return `<div class="pool-value copy-line"><code id="pool-url"></code><button data-copy>Copy template</button></div>
- <ol>${netlify ? '<li>Seeing dots in Production? In private, click the <b>eye</b> on the far right.</li>' : ''}
- <li>In <code>:PASSWORD@</code>, select only <b>PASSWORD</b>. Keep the colon and @.</li>
- <li>Paste the 64 characters from <b>app_password</b> saved during setup. ${netlify ? 'Click the eye again to hide the address.' : ''}</li></ol>
- <details><summary>Missing the password?</summary><p>Pause before saving. Check your password manager. If the website already connects, keep its existing value. Never share this address.</p></details>`
 }
 // Keep private credentials out of the guide. Only the two public rows are accepted.
 main.addEventListener('input', (event) => {
@@ -97,7 +98,7 @@ main.addEventListener('input', (event) => {
   hint.hidden = false
   url.textContent = ''
   output.querySelectorAll('textarea').forEach((el) => el.remove())
-  url.nextElementSibling.textContent = 'Copy template'
+  url.nextElementSibling.textContent = 'Copy value'
   feedback.textContent = ''
   const match = /^postgres\.([a-z0-9]{20})$/.exec(user)
   if (host && !/^[a-z0-9-]+\.pooler\.supabase\.com$/.test(host)) {
@@ -105,13 +106,13 @@ main.addEventListener('input', (event) => {
   } else if (user && !match) {
     feedback.textContent = 'Copy just the full user row starting with postgres.'
   } else if (host && match) {
-    url.textContent = `postgresql://urban_runtime.${match[1]}:PASSWORD@${host}:6543/postgres?sslmode=require`
+    url.textContent = host
     project.innerHTML =
       copyLine('https://' + match[1] + '.supabase.co', 'Copy value') +
       '<p>From the Supabase user row you entered.</p>'
     project.hidden = output.hidden = false
     hint.hidden = true
-    feedback.textContent = 'Template ready. Add the password only in your website settings.'
+    feedback.textContent = 'Ready. Copy the host into your website settings below.'
   }
 })
 function settingsGuide(s) {
@@ -128,7 +129,7 @@ function settingsGuide(s) {
     )
     .join('')
   return `<section class="settings-guide" data-guide="${id}" data-current="${current}">
- <label class="setting-jump">Jump to a setting<select id="variable-picker">${options}<option value="${settingCount}">After all 12 settings</option></select></label>
+ <label class="setting-jump">Jump to a setting<select id="variable-picker">${options}<option value="${settingCount}">After all ${settingCount} settings</option></select></label>
  ${fields
    .map(
      (_, index) => `<section class="variable" hidden>
@@ -136,7 +137,7 @@ function settingsGuide(s) {
  ${settingCard(index, netlify)}</section>`,
    )
    .join('')}
- <section class="variable" hidden><h2 tabindex="-1">Apply all 12 settings</h2><p>${s.tasks[3]}</p></section>
+ <section class="variable" hidden><h2 tabindex="-1">Apply all ${settingCount} settings</h2><p>${s.tasks[3]}</p></section>
  <div class="variable-actions">
  <button data-move="-1">${icon('ArrowLeft')} Previous</button>
  <button data-move="1" class="primary"></button></div>
@@ -153,7 +154,8 @@ function showVariable(area, index, focus = true) {
   const next = area.querySelector('[data-move="1"]')
   next.hidden = index === settingCount
   next.innerHTML =
-    (index === settingCount - 1 ? 'Show deploy steps' : 'Next variable') + icon('ArrowRight')
+    (index === settingCount - 1 ? 'I saved the code · Apply settings' : 'Next variable') +
+    icon('ArrowRight')
   area.querySelector('[data-move="-1"]').hidden = !index
   const article = area.closest('article')
   const finished = index === settingCount
