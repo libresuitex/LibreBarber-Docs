@@ -77,36 +77,58 @@ hooks.step = (s, id, i) => {
   if (screen && id === 'online') {
     if (i === 4) return instructionList(tasks) + addressField()
     if (s.tool === 'templates') {
-      const setup = [
-        `Open ${dashboard('URL Configuration', 'auth/url-configuration')}. Paste this into <b>Site URL</b> and save.
-          ${urlRow('Site URL', '')}`,
-        `Under <b>Redirect URLs</b>, add these two addresses separately. Save both.
-          ${urlRow('First address', '/account')}${urlRow('Second address', '/staff/login')}`,
-        tasks[3],
-        tasks[4],
-      ]
       return (
         addressField() +
-        '<div data-needs-address hidden>' +
-        instructionList(setup) +
-        '</div><div data-manual>' +
-        instructionList(tasks) +
-        '</div>' +
-        tools.templates()
+        `<div class="sign-tasks" data-needs-address hidden>
+      <section class="variable"><h2 tabindex="-1"><span>1 of 3</span> Save the homepage</h2>
+      <p>Open ${dashboard('URL Configuration', 'auth/url-configuration')}. Paste the address below into <b>Site URL</b>. Save.</p>
+      ${urlRow('Site URL', '')}</section>
+      <section class="variable" hidden><h2 tabindex="-1"><span>2 of 3</span> Add two redirects</h2>
+      <p>Stay on the same page. Under <b>Redirect URLs</b>, add each address separately. Save both.</p>
+      ${urlRow('First address', '/account')}${urlRow('Second address', '/staff/login')}</section>
+      <section class="variable" hidden><h2 tabindex="-1"><span>3 of 3</span> Turn on email sign-in</h2>
+      <p>${tasks[3]} Save any changes.</p><p>${tasks[4]}</p>${tools.templates()}</section>
+      <div class="variable-actions"><button data-sign="-1" hidden>Previous</button><button class="primary" data-sign="1">I saved the homepage</button></div>
+      </div>`
       )
     }
     if (s.tool === 'owner') {
-      tasks[0] =
-        '<span data-needs-address hidden><a id="staff-address" target="_blank" rel="noopener noreferrer">Open owner setup ↗</a> on your own website.</span><span data-manual>' +
-        tasks[0] +
-        '</span>'
-      return addressField() + instructionList(tasks) + tools.owner()
+      return (
+        addressField() +
+        `<div data-needs-address hidden>
+      <a id="staff-address" class="primary" target="_blank" rel="noopener noreferrer">Open owner setup ↗</a>
+      ${instructionList(tasks.slice(1, 3))}
+      <details class="issue"><summary>After the welcome screen opens</summary><p>${tasks[3]}</p>${netlifyLink('configuration/env', 'Open Netlify variables')}</details>
+      ${tools.owner()}</div>`
+      )
     }
   }
   if (screen && s.tool === 'verify')
     return tools.verify() + '<div id="test-steps" hidden>' + instructionList(tasks.slice(1)) + '</div>'
   return instructionList(tasks) + (tools[s.tool]?.(s) || '')
 }
+function displaySignTask(index, focus = false) {
+  const area = main.querySelector('.sign-tasks')
+  const article = area.closest('article')
+  const cards = area.querySelectorAll('.variable')
+  if (!cards[index]) return
+  cards.forEach((card, n) => (card.hidden = n !== index))
+  area.dataset.at = index
+  const finish = index === cards.length - 1
+  const next = area.querySelector('[data-sign="1"]')
+  next.hidden = finish
+  next.textContent = index ? 'I saved both redirects' : 'I saved the homepage'
+  area.querySelector('[data-sign="-1"]').hidden = index === 0
+  article.querySelector('.actions a:first-child').hidden = index !== 0
+  article.querySelector('.check').hidden = !finish
+  article.querySelector('.actions .primary').hidden = !finish
+  if (focus) cards[index].querySelector('h2').focus()
+}
+main.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-sign]')
+  if (button)
+    displaySignTask(Number(button.closest('.sign-tasks').dataset.at) + Number(button.dataset.sign), true)
+})
 hooks.extra = (s) =>
   `<div class="check">${icon('CheckCircle')}<div><strong>Ready to continue?</strong><p>${s.check || 'Open the instructions above.'}</p></div></div>`
 const commands = (...lines) =>

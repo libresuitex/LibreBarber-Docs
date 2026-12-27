@@ -3,6 +3,8 @@ function publicAddress(text) {
   const local = ['localhost', '127.0.0.1'].includes(u.hostname) && u.port === '3000'
   if (
     !((u.protocol === 'https:' && !u.port) || (local && u.protocol === 'http:')) ||
+    u.hostname === 'app.netlify.com' ||
+    (u.hostname.endsWith('.netlify.app') && u.hostname.includes('--')) ||
     u.username ||
     u.password ||
     u.pathname !== '/' ||
@@ -26,7 +28,7 @@ function verification() {
  <li>In your Netlify project, open <b>Project configuration → Environment variables</b>. Click <b>APP_ORIGIN → Options → Edit</b>.</li>
  <li>Set <b>Production</b> to the exact address shown here. No final slash, quotes or <b>/account</b>. Include <b>Functions</b> and save.</li>
  <li>Choose <b>Deploys → Trigger deploy → Deploy project</b>. Once published, reload your account page.</li></ol>
- <p>The site check cannot see Netlify settings. If the error remains, check the active deploy and its Functions settings.</p></details>`
+ <p>If the error remains, confirm the latest deploy is published and includes Functions.</p></details>`
      : ''
  }
  <details><summary>Optional · Check with Node.js</summary><p>Browsers limit what one website can read from another. For an exact pass or fail, download this read only checker on a computer with Node.js 24. In the download folder, run the command below and enter your public shop address.</p>
@@ -61,6 +63,7 @@ main.addEventListener('click', async (e) => {
   dest.replaceChildren()
   const steps = document.getElementById('test-steps')
   if (steps) setCheckInstructions(steps, false)
+  document.getElementById('origin-help')?.removeAttribute('open')
   const input = document.getElementById('site')
   const entered = input.value
   let origin
@@ -68,7 +71,7 @@ main.addEventListener('click', async (e) => {
     origin = publicAddress(entered)
     if (location.hash.startsWith('#online/') && !origin.startsWith('https://')) throw Error()
   } catch {
-    output.textContent = 'Use your homepage address. Remove paths, passwords and private links.'
+    output.textContent = 'Use your main shop homepage. Remove paths, passwords and preview links.'
     return
   }
   const box = document.getElementById('origin-value')
@@ -155,7 +158,7 @@ async function inspectShop(origin, button, input, entered, steps, output, dest) 
       '/connection',
     ],
     unreachable: [
-      'Could not check this address. Open the shop below. Check that the latest version is published and try again.',
+      'Could not check this address. Try the account page below. For an older copy, sync your fork in Step 2 and deploy the update.',
       'Check my website',
       null,
     ],

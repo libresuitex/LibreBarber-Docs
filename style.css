@@ -1879,3 +1879,22 @@ article:has(.settings-guide) .references:has(+ .check[hidden]) {
   max-height: none;
   max-width: none;
 }
+.provider-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#apply-vars .provider-link {
+  margin: 12px 0 0;
+}
+.variable-actions .primary:disabled {
+  background: #e2e7ef;
+  color: #495572;
+  cursor: default;
+}
+#staff-address {
+  margin: 4px 0 12px;
+}

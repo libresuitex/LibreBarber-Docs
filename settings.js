@@ -47,7 +47,7 @@ function settingValue(index, netlify) {
     case 5:
     case 6: {
       const key = index === 5 ? 'Publishable' : 'Secret'
-      return `<p>Open ${dashboard('Supabase API Keys', 'settings/api-keys')}. Copy the full <b>${key} key</b> starting with <code>sb_${key.toLowerCase()}_</code>. Paste it only in ${netlify ? 'Netlify' : 'your host'}.</p>`
+      return `<p>${index === 5 ? 'Open' : 'Return to the same'} ${dashboard('Supabase API Keys', 'settings/api-keys')}${index === 5 ? '. Keep this tab for the next key' : ''}. Copy the full <b>${key} key</b> starting with <code>sb_${key.toLowerCase()}_</code>. Paste it only in ${netlify ? 'Netlify' : 'your host'}.</p>`
     }
     case 7:
     case 8:
@@ -74,13 +74,13 @@ function settingCard(index, netlify) {
   return index === 2 ? connectionGuide(form) : form
 }
 function connectionGuide(form) {
-  return `<section class="connection">
- <p>Already using a working <b>DATABASE_URL</b>? Keep it and skip the host and app password.</p><p>In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set <b>Type</b> to <b>URI</b>. Check for port <b>6543</b>.</p>
+  return `<section class="connection"><div id="pool-input">
+ <details><summary>Already connected with DATABASE_URL?</summary><p>Keep the working connection. You can skip both the host and app password.</p><button class="link" data-keep-connection>Keep my existing connection</button></details><p>In Supabase, choose <b>Connect → Direct → Transaction pooler</b>. Set <b>Type</b> to <b>URI</b>. Check for port <b>6543</b>.</p>
  <p>Under <b>Connection parameters</b>, copy only <b>host</b> and <b>user</b> below. Never paste a password.</p>
  <label>Paste host here<input id="pool-host" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="…pooler.supabase.com"></label>
  <label>Paste user here<input id="pool-user" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="postgres.…"></label>
- <p role="status" id="pool-message"></p>
- <div id="pool-output" hidden>${form}</div></section>`
+ <p role="status" id="pool-message"></p></div>
+ <div id="pool-output" hidden>${form}<button class="link" data-edit-host>Change host or user</button></div></section>`
 }
 // Keep private credentials out of the guide. Only the two public rows are accepted.
 main.addEventListener('input', (event) => {
@@ -110,11 +110,24 @@ main.addEventListener('input', (event) => {
     project.innerHTML =
       copyLine('https://' + match[1] + '.supabase.co', 'Copy value') +
       '<p>From the Supabase user row you entered.</p>'
-    project.hidden = output.hidden = false
+    project.hidden = false
     hint.hidden = true
-    feedback.textContent = 'Ready. Copy the host into your website settings below.'
+    feedback.textContent = 'Both rows are ready. Keep Supabase open.'
   }
+  if (area.dataset.guide === 'online') {
+    poolRows = project.hidden ? null : { host, ref: match[1] }
+    providerLinks()
+  }
+  if (area.dataset.current === '2') hostControls(area)
 })
+function hostControls(area) {
+  const input = area.querySelector('#pool-input')
+  const next = area.querySelector('[data-move="1"]')
+  next.disabled = area.querySelector('#project-address').hidden
+  const host = area.dataset.guide === 'online' ? 'Netlify' : 'website settings'
+  next.innerHTML = (input.hidden ? 'Saved or kept · Next' : 'Continue to ' + host) + icon('ArrowRight')
+  area.closest('article').querySelector('.examples').hidden = input.hidden
+}
 function settingsGuide(s) {
   const id = location.hash.split('/')[0].slice(1)
   const netlify = id === 'online'
@@ -129,6 +142,7 @@ function settingsGuide(s) {
     )
     .join('')
   return `<section class="settings-guide" data-guide="${id}" data-current="${current}">
+ ${netlify ? netlifyLink('configuration/env', 'Open Netlify variables') : ''}
  <label class="setting-jump">Jump to a setting<select id="variable-picker">${options}<option value="${settingCount}">After all ${settingCount} settings</option></select></label>
  ${fields
    .map(
@@ -137,7 +151,7 @@ function settingsGuide(s) {
  ${settingCard(index, netlify)}</section>`,
    )
    .join('')}
- <section class="variable" hidden><h2 tabindex="-1">Apply all ${settingCount} settings</h2><div id="missing-vars" hidden><p></p><button type="button" class="link" data-resume>Review next setting</button></div><p id="apply-vars">${s.tasks[3]}</p></section>
+ <section class="variable" hidden><h2 tabindex="-1">Apply all ${settingCount} settings</h2><div id="missing-vars" hidden><p></p><button type="button" class="link" data-resume>Review next setting</button></div><p id="apply-vars">${s.tasks[3]} ${netlify ? netlifyLink('deploys', 'Open Deploys') : ''}</p></section>
  <div class="variable-actions">
  <button data-move="-1">${icon('ArrowLeft')} Previous</button>
  <button data-move="1" class="primary"></button></div>
@@ -166,8 +180,14 @@ function showVariable(area, index, focus = true) {
   })
   const next = area.querySelector('[data-move="1"]')
   next.hidden = index === settingCount
+  next.disabled =
+    (index === 1 && id === 'online' && !shopOrigin) ||
+    (index === 2 && area.querySelector('#pool-output').hidden)
+  const examples = area.closest('article').querySelector('.examples')
+  if (examples) examples.hidden = index !== 2
   next.innerHTML =
     (index === settingCount - 1 ? 'I saved the code' : 'Saved or kept · Next') + icon('ArrowRight')
+  if (index === 2) hostControls(area)
   area.querySelector('[data-move="-1"]').hidden = !index
   const article = area.closest('article')
   const finished = index === settingCount && pending === 0
@@ -190,11 +210,33 @@ main.addEventListener('change', (event) => {
     showVariable(event.target.closest('.settings-guide'), Number(event.target.value))
 })
 main.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-move], [data-resume]')
+  const button = event.target.closest(
+    '[data-move], [data-resume], [data-keep-connection], [data-edit-host]',
+  )
   if (!button) return
   const area = button.closest('.settings-guide')
   const record = saved[area.dataset.guide]
   const current = Number(area.dataset.current)
+  const input = area.querySelector('#pool-input')
+  if (
+    button.hasAttribute('data-edit-host') ||
+    (current === 2 && !input.hidden && button.dataset.move === '1')
+  ) {
+    input.hidden = !input.hidden
+    area.querySelector('#pool-output').hidden = !input.hidden
+    hostControls(area)
+    area.querySelector('.variable:not([hidden]) h2').focus()
+    return
+  }
+  if (button.hasAttribute('data-keep-connection')) {
+    record.confirmed = [...new Set([...record.confirmed, 2, 4])]
+    area.dataset.connected = 'true'
+    return showVariable(area, 3)
+  }
+  if (current === 3 && button.dataset.move === '1' && area.dataset.connected === 'true') {
+    if (!record.confirmed.includes(3)) record.confirmed.push(3)
+    return showVariable(area, 5)
+  }
   if (button.hasAttribute('data-resume'))
     return showVariable(
       area,

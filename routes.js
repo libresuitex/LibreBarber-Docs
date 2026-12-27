@@ -66,13 +66,13 @@ const database = step(
 )
 const auth = step(
   'Set up sign in',
-  'Tell Supabase where to send people after they confirm their email.',
+  'Use your shop address to set up email sign-in in Supabase.',
   [
     `Open ${dashboard('URL Configuration', 'auth/url-configuration')}. Set <b>Site URL</b> to your public HTTPS address without a final slash. Save.`,
     'Under <b>Redirect URLs</b>, add the same address ending in <code>/account</code>.',
     'Add it again ending in <code>/staff/login</code>. Save both entries.',
     `In ${dashboard('Sign In / Providers', 'auth/providers')}, turn on <b>Email</b> and <b>Confirm email</b>.`,
-    'Leave both templates unchanged for the owner test. You can skip <b>Set up SMTP</b> for now.',
+    'Leave the email templates unchanged for this test. Set up customer email before opening bookings.',
   ],
   'You saved the site address and both redirects. Test with the email you used to sign in to Supabase.',
   [],
@@ -83,8 +83,8 @@ const verify = step(
   'Check that your website opens, then create your account.',
   [
     'Click <b>Check site</b>. Wait for <b>Website and database connected</b>. If a check fails, follow the fix and try again.',
-    'Open your account page. Click <b>Create account</b>. Already registered? Sign in instead.',
-    'Use your Supabase sign-in email. Choose a new password for your shop.',
+    'Open your account page. Click <b>Create account</b>. If already verified, skip to sign-in.',
+    'For a new account, use the email you signed in to Supabase with. Choose a new password with at least 10 characters.',
     'In your inbox, click <b>Confirm email address</b> or <b>Confirm your account</b>.',
     'Return to your account page. Sign in with the same email and password. Look for <b>Your account</b>.',
   ],
@@ -94,7 +94,7 @@ const verify = step(
 )
 const owner = step(
   'Make yourself the owner',
-  'Use the account you verified in Step 8. Have your owner setup code ready.',
+  'Confirm this is your own website before entering the code you saved in Step 6.',
   [
     'Open <b>/staff/login?setup=owner</b> on your website. Look for <b>Set up my shop</b>.',
     'Enter your shop email and password. Paste the <b>Owner setup code</b> you saved in Step 6.',
@@ -107,7 +107,7 @@ const owner = step(
 )
 const keys = step(
   'Enter server settings',
-  'In Netlify, open your project. Choose <b>Project configuration → Environment variables</b>. Create one variable at a time. Keep existing values. Older copies need the app update in Step 2.',
+  'In Netlify, open <b>Project configuration → Environment variables</b>. Keep that tab open. Only add missing settings.',
   [
     'In Netlify, open your project’s <b>Environment variables</b>. Choose <b>Add a variable → Add a single variable</b> for each Key. Enter its Value in Production. Click <b>Create variable</b>.',
     'In Supabase choose <b>Connect → Direct → Transaction pooler</b>. Under Connection parameters, copy the host for port 6543. Enter the saved app password separately. A working DATABASE_URL takes precedence.',
@@ -165,7 +165,7 @@ paths.online.steps = [
       '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Join Netlify ↗</a> or sign in with the GitHub account that owns your copy.',
       `Open <a href="${net}" target="_blank" rel="noopener">Import a project ↗</a>. Choose <b>GitHub</b> and allow access to your copy.`,
       'Select your copy and the <b>main</b> branch. Keep the build settings. Choose a name, review the plan and deploy.',
-      'Copy your main address ending in <b>.netlify.app</b>. Keep it for the next steps. The site may show a settings error until Step 6.',
+      'Copy your main address ending in <b>.netlify.app</b>. Keep it for the next steps. Paste it below. A settings error can appear until Step 6.',
     ],
     'You have one website address. Keep the Netlify project open.',
     [['Netlify plans', 'https://www.netlify.com/pricing/']],

@@ -11,7 +11,7 @@ tools.sql = (s) => {
 <p><b>WAIT FOR SUPABASE</b> · Wait for startup. Repeat the check only.</p>`
 }
 tools.owner = () =>
-  '<details class="issue"><summary>Lost your owner code?</summary><p>Already set up? Use staff sign-in. For a new shop, replace only OWNER_SETUP_CODE in your website settings. Save the new code privately, redeploy and try again.</p></details>'
+  '<details class="issue"><summary>Lost your owner code?</summary><p>Already set up? Use staff sign-in. For an empty shop, generate a new code in the server settings step. Edit the existing OWNER_SETUP_CODE on your host, save that same code privately, redeploy and try again.</p></details>'
 tools.templates = () => {
   const content = `<p>Before inviting customers, configure ${dashboard('SMTP Settings', 'auth/smtp')} with your email provider. ${link('Email setup instructions', mail)}</p>
     <p>In ${dashboard('Emails → Templates', 'auth/templates')}, open <b>Confirm signup</b>. Under <b>Body → Source</b>, paste the matching template below. Click <b>Save changes</b>.</p>

@@ -14,7 +14,7 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 
 **Need a picture?** Open the screenshot below the instructions. Select **Enlarge** for a closer look. The PDF includes all 27 screenshots.
 
-**Setting up Netlify?** Enter your public shop address in [Step 5](https://libresuitex.github.io/LibreBarber-Docs/#online/5). [Step 6](https://libresuitex.github.io/LibreBarber-Docs/#online/6) shows one variable at a time. Use **Jump to a setting** to go straight to a key. The guide reuses your address until you reload or close the page.
+**Setting up Netlify?** Enter your public shop address in [Step 5](https://libresuitex.github.io/LibreBarber-Docs/#online/5). [Step 6](https://libresuitex.github.io/LibreBarber-Docs/#online/6) shows one variable at a time. Use **Jump to a setting** to go straight to a key. The guide reuses your public shop address and Supabase connection details (host and user only) until you reload or close the page. Paste passwords only into their intended private fields.
 
 **New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. This browser remembers your step, checkmarks and confirmed setting numbers. A checkmark records what you confirmed in the guide. It does not grant access or switch on bookings.
 

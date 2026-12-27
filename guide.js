@@ -67,7 +67,7 @@ function guide(id, i) {
           'Netlify',
           'Supabase',
           'Your shop',
-          'Supabase',
+          'Your shop',
         ][i]
       : path.name
   const links = (step.links || []).map(([label, url]) => link(label, url)).join('')

@@ -7,8 +7,11 @@ function read() {
     for (const [id, p] of Object.entries(paths)) {
       const record = raw?.[id]
       if (Number.isInteger(record?.at) && p.steps[record.at] && Array.isArray(record.done)) {
+        // Older versions used a different list of settings and marked skipped checks as done.
+        const oldFlow = !Array.isArray(record.confirmed) && (id === 'online' || id === 'other')
+        const settingsIndex = p.steps.findIndex((step) => step.tool === 'keys')
         saved[id] = {
-          at: record.at,
+          at: oldFlow && record.at >= settingsIndex ? settingsIndex : record.at,
           confirmed: Array.isArray(record.confirmed)
             ? [
                 ...new Set(
@@ -17,10 +20,19 @@ function read() {
               ]
             : [],
           variable:
-            Number.isInteger(record.variable) && record.variable >= 0 && record.variable <= settingCount
+            !oldFlow &&
+            Number.isInteger(record.variable) &&
+            record.variable >= 0 &&
+            record.variable <= settingCount
               ? record.variable
               : 0,
-          done: [...new Set(record.done.filter((i) => Number.isInteger(i) && p.steps[i]))],
+          done: [
+            ...new Set(
+              record.done.filter(
+                (i) => Number.isInteger(i) && p.steps[i] && (!oldFlow || i < settingsIndex),
+              ),
+            ),
+          ],
         }
       }
     }
@@ -60,6 +72,7 @@ main.addEventListener('click', (e) => {
     confirm('Clear the saved steps in this browser? Your actual shop will stay unchanged.')
   ) {
     shopOrigin = ''
+    poolRows = null
     saved = {}
     write()
     render()
@@ -82,6 +95,7 @@ hooks.open = (id, i) => {
   article.querySelector('.check').append(toggle)
   const next = article.querySelector('.actions .primary')
   const tool = p.steps[i].tool
+  if (id === 'online' && tool === 'templates') toggle.hidden = true
   const label = {
     verify: 'I signed in and saw Your account',
     owner: 'I opened the shop setup or owner settings',
