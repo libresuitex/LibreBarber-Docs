@@ -137,7 +137,7 @@ function settingsGuide(s) {
  ${settingCard(index, netlify)}</section>`,
    )
    .join('')}
- <section class="variable" hidden><h2 tabindex="-1">Apply all ${settingCount} settings</h2><p>${s.tasks[3]}</p></section>
+ <section class="variable" hidden><h2 tabindex="-1">Apply all ${settingCount} settings</h2><div id="missing-vars" hidden><p></p><button type="button" class="link" data-resume>Review next setting</button></div><p id="apply-vars">${s.tasks[3]}</p></section>
  <div class="variable-actions">
  <button data-move="-1">${icon('ArrowLeft')} Previous</button>
  <button data-move="1" class="primary"></button></div>
@@ -147,20 +147,33 @@ function showVariable(area, index, focus = true) {
   if (!Number.isInteger(index) || index < 0 || index > settingCount) return
   const id = area.dataset.guide
   area.dataset.current = index
-  area.querySelector('#variable-picker').value = index
+  const picker = area.querySelector('#variable-picker')
+  picker.value = index
+  const confirmed = saved[id].confirmed
+  fields.forEach(([key], n) => {
+    picker.options[n].textContent = (confirmed.includes(n) ? '✓ ' : '') + (n + 1) + '. ' + key
+  })
+  const pending = settingCount - confirmed.length
+  area.querySelector('#missing-vars').hidden = pending === 0
+  area.querySelector('#missing-vars p').textContent =
+    pending +
+    ' of ' +
+    settingCount +
+    ' still to confirm. For each setting you saved or kept, use the blue button.'
+  area.querySelector('#apply-vars').hidden = pending !== 0
   area.querySelectorAll('.variable').forEach((row, i) => {
     row.hidden = i !== index
   })
   const next = area.querySelector('[data-move="1"]')
   next.hidden = index === settingCount
   next.innerHTML =
-    (index === settingCount - 1 ? 'I saved the code · Apply settings' : 'Next variable') +
-    icon('ArrowRight')
+    (index === settingCount - 1 ? 'I saved the code' : 'Saved or kept · Next') + icon('ArrowRight')
   area.querySelector('[data-move="-1"]').hidden = !index
   const article = area.closest('article')
-  const finished = index === settingCount
+  const finished = index === settingCount && pending === 0
   article.querySelector('.check').hidden = !finished
-  article.querySelector('.actions .primary').hidden = !finished
+  article.querySelector('.actions .primary').hidden =
+    !finished || !article.querySelector('.confirm-step input').checked
   article.querySelector('.actions a:first-child').hidden = index !== 0 && !finished
   saved[id].variable = index
   write()
@@ -177,8 +190,16 @@ main.addEventListener('change', (event) => {
     showVariable(event.target.closest('.settings-guide'), Number(event.target.value))
 })
 main.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-move]')
+  const button = event.target.closest('[data-move], [data-resume]')
   if (!button) return
   const area = button.closest('.settings-guide')
-  showVariable(area, Number(area.dataset.current) + Number(button.dataset.move))
+  const record = saved[area.dataset.guide]
+  const current = Number(area.dataset.current)
+  if (button.hasAttribute('data-resume'))
+    return showVariable(
+      area,
+      fields.findIndex((_, n) => !record.confirmed.includes(n)),
+    )
+  if (button.dataset.move === '1' && !record.confirmed.includes(current)) record.confirmed.push(current)
+  showVariable(area, current + Number(button.dataset.move))
 })

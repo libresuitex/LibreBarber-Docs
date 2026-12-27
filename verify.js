@@ -45,7 +45,7 @@ main.addEventListener('input', (e) => {
     document.getElementById('origin-help')?.removeAttribute('open')
     delete document.getElementById('result').dataset.state
     const steps = document.getElementById('test-steps')
-    if (steps) steps.hidden = true
+    if (steps) setCheckInstructions(steps, false)
     document.getElementById('dest').replaceChildren()
     document.getElementById('result').textContent = ''
   }
@@ -60,7 +60,7 @@ main.addEventListener('click', async (e) => {
     dest = document.getElementById('dest')
   dest.replaceChildren()
   const steps = document.getElementById('test-steps')
-  if (steps) steps.hidden = true
+  if (steps) setCheckInstructions(steps, false)
   const input = document.getElementById('site')
   const entered = input.value
   let origin
@@ -118,6 +118,10 @@ main.addEventListener('click', async (e) => {
   if (success) showLinks()
 })
 
+function setCheckInstructions(steps, show) {
+  steps.hidden = !show
+  steps.closest('article').dispatchEvent(new Event('sitecheck'))
+}
 // This is a credential-free read of a public status. Never follow a redirect to a different site.
 async function inspectShop(origin, button, input, entered, steps, output, dest) {
   const netlify = location.hash.startsWith('#online/')
@@ -189,6 +193,7 @@ async function inspectShop(origin, button, input, entered, steps, output, dest) 
   if (!button.isConnected || input.value !== entered) return
   const [message, label, path] = messages[result]
   output.textContent = message
+  if (result !== 'origin') document.getElementById('origin-help')?.removeAttribute('open')
   output.dataset.state = result === 'ready' ? 'success' : 'warning'
   const a = document.createElement('a')
   a.className = 'link'
@@ -201,14 +206,14 @@ async function inspectShop(origin, button, input, entered, steps, output, dest) 
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
     a.textContent = result === 'ready' ? 'Open my account page ↗' : 'Open account page manually ↗'
-    if (result === 'ready') steps.hidden = false
+    if (result === 'ready') setCheckInstructions(steps, true)
     else {
       const manual = document.createElement('button')
       manual.className = 'link'
       manual.textContent = 'I can see the sign-in form'
       manual.onclick = () => {
         manual.remove()
-        steps.hidden = false
+        setCheckInstructions(steps, true)
         output.textContent = 'Manual check only. Confirm you can sign in before continuing.'
       }
       dest.append(manual)

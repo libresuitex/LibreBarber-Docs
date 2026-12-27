@@ -9,6 +9,13 @@ function read() {
       if (Number.isInteger(record?.at) && p.steps[record.at] && Array.isArray(record.done)) {
         saved[id] = {
           at: record.at,
+          confirmed: Array.isArray(record.confirmed)
+            ? [
+                ...new Set(
+                  record.confirmed.filter((n) => Number.isInteger(n) && n >= 0 && n < settingCount),
+                ),
+              ]
+            : [],
           variable:
             Number.isInteger(record.variable) && record.variable >= 0 && record.variable <= settingCount
               ? record.variable
@@ -63,7 +70,7 @@ hooks.open = (id, i) => {
   if (!article) return
   const p = paths[id],
     total = p.steps.length
-  const r = (saved[id] ??= { done: [], at: i })
+  const r = (saved[id] ??= { done: [], at: i, confirmed: [] })
   r.at = i
   write()
   const aside = main.querySelector('aside')
@@ -74,6 +81,26 @@ hooks.open = (id, i) => {
   toggle.className = 'mark'
   article.querySelector('.check').append(toggle)
   const next = article.querySelector('.actions .primary')
+  const tool = p.steps[i].tool
+  const label = {
+    verify: 'I signed in and saw Your account',
+    owner: 'I opened the shop setup or owner settings',
+    keys: 'My new deploy finished successfully',
+  }[tool]
+  const checkpoint = article.querySelector('.check')
+  const confirmStep = document.createElement('input')
+  if (label) {
+    toggle.hidden = true
+    const line = document.createElement('label')
+    line.className = 'confirm-step'
+    confirmStep.type = 'checkbox'
+    line.append(confirmStep, label)
+    checkpoint.querySelector('div').append(line)
+    confirmStep.onchange = () => {
+      if (!confirmStep.checked) mark(false)
+      else paint()
+    }
+  }
   function paint() {
     status.innerHTML = `<progress max="${total}" value="${r.done.length}" aria-label="Steps completed"></progress><span>${r.done.length} of ${total} done · ${persisted ? 'Saved here' : 'Session only'}</span>`
     aside.querySelectorAll('nav a').forEach((a, n) => {
@@ -83,15 +110,16 @@ hooks.open = (id, i) => {
       a.setAttribute('aria-label', `Step ${n + 1} ${p.steps[n].title}${done ? ', completed' : ''}`)
     })
     const marked = r.done.includes(i)
+    if (label) next.hidden = !confirmStep.checked || checkpoint.hidden
     toggle.setAttribute('aria-pressed', marked)
     toggle.innerHTML = icon(marked ? 'CheckCircle' : 'Check') + (marked ? 'Done · Undo' : 'Mark done')
     const missing = p.steps.findIndex((_, n) => !r.done.includes(n) && n !== i)
     const last = i === total - 1
     const target = last ? missing : i + 1
     next.href = target < 0 ? '#start' : `#${id}/${target + 1}`
-    const label = last ? '' : `Step ${target + 1} · ${p.steps[target].title}`
+    const nextLabel = last ? '' : `Step ${target + 1} · ${p.steps[target].title}`
     next.innerHTML =
-      (last ? (missing < 0 ? 'Finish guide' : 'Next unfinished step') : label) + icon('ArrowRight')
+      (last ? (missing < 0 ? 'Finish guide' : 'Next unfinished step') : nextLabel) + icon('ArrowRight')
   }
   function mark(done) {
     r.done = r.done.filter((n) => n !== i)
@@ -101,8 +129,19 @@ hooks.open = (id, i) => {
   }
   toggle.onclick = () => mark(!r.done.includes(i))
   next.addEventListener('click', (e) => {
+    if (next.hidden || (label && !confirmStep.checked)) return e.preventDefault()
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey) mark(true)
   })
+  if (tool === 'verify') {
+    checkpoint.hidden = true
+    article.addEventListener('sitecheck', () => {
+      const waiting = article.querySelector('#test-steps').hidden
+      checkpoint.hidden = waiting
+      confirmStep.checked = false
+      if (waiting && r.done.includes(i)) mark(false)
+      else paint()
+    })
+  }
   paint()
   const settings = article.querySelector('.settings-guide')
   if (settings) showVariable(settings, Number(settings.dataset.current), false)

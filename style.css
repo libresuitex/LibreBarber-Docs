@@ -1755,7 +1755,7 @@ article:has(.settings-guide) .actions:not(:has(a:not([hidden]))) {
 article .examples + .references {
   margin-top: 4px;
 }
-article .references:has(+ .check[hidden]) {
+article:has(.settings-guide) .references:has(+ .check[hidden]) {
   display: none;
 }
 @media (max-width: 670px) {
@@ -1826,4 +1826,24 @@ article .references:has(+ .check[hidden]) {
 }
 #dest a {
   overflow-wrap: anywhere;
+}
+.confirm-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.4;
+}
+.confirm-step input {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  min-height: 0;
+  accent-color: var(--blue);
+}
+#missing-vars button {
+  text-align: left;
 }
