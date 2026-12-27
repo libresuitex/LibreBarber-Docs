@@ -6,6 +6,8 @@ The guide shows one screenshot at a time. Open an image to enlarge it. Real acco
 
 The homepage, registration, sign in, request, approval and owner screens come from an isolated [LibreBarber demo](https://github.com/libresuitex/librebarber/tree/487cb1f4fb3d3ea828c9c4ccd89121300421ab87) with fictional data. Agenda comes from the [app’s screenshot collection](https://github.com/libresuitex/librebarber/tree/487cb1f4fb3d3ea828c9c4ccd89121300421ab87/docs/media). The demo does not send real emails or take payments. [Photography credits](https://github.com/libresuitex/librebarber/blob/487cb1f4fb3d3ea828c9c4ccd89121300421ab87/docs/image-credits.md).
 
+The first-owner form is a capture of [LibreBarber 09e9aec](https://github.com/libresuitex/librebarber/tree/09e9aec18aad98b90bac6131101a3ad417e92f0d) running against a disposable local database with a simulated sign-in service. The fields are empty. The guide draws highlights separately so the original screenshots remain intact.
+
 ## Provider examples
 
 The following captures show public pages with no account signed in. Cropping and WebP compression keep the relevant controls visible.

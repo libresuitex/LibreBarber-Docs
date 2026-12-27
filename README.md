@@ -12,7 +12,7 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 | Manage your own Linux server                | [Self-hosting](https://libresuitex.github.io/LibreBarber-Docs/#server/1)         |
 | Use a different web host                    | [Other Node.js hosts](https://libresuitex.github.io/LibreBarber-Docs/#other/1)   |
 
-**Need a picture?** Open the screenshot below the instructions. Select **Enlarge** for a closer look. The PDF includes all 26 screenshots.
+**Need a picture?** Open the screenshot below the instructions. Select **Enlarge** for a closer look. The PDF includes all 27 screenshots.
 
 **Setting up Netlify?** Enter your public shop address in [Step 5](https://libresuitex.github.io/LibreBarber-Docs/#online/5). [Step 6](https://libresuitex.github.io/LibreBarber-Docs/#online/6) shows one variable at a time. Use **Jump to a setting** to go straight to a key. The guide reuses your address until you reload or close the page.
 

@@ -25,6 +25,7 @@ function dbRun(action, target) {
     <li>Click the first line of the blank editor. Press <b>Ctrl + V</b> (Mac <b>⌘ + V</b>). Leave the text unselected.</li>
     <li>Click the green <b>Run</b> once.
     <details><summary>Did a warning appear?</summary><p>If asked to confirm, choose <b>Run query</b>. If offered two RLS choices, choose <b>Run without RLS</b> only for the complete file copied here. LibreBarber sets up row level security itself. Leave existing protections on.</p></details></li></ol>
+    <details class="examples"><summary>Where is Run?</summary>${walkthrough('Prepare the database')}</details>
     <p>Read <b>Results</b> below the editor. Come back to <b>this guide</b> and choose below.</p>
     ${dbChoice(target, 'I see results', 'primary')}${dbChoice('error', 'I see an error')}`
 }

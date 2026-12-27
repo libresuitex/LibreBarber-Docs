@@ -75,7 +75,7 @@ async function checkBrowser(engine, url) {
       }
       return [...used]
     })
-    assert.equal(captured.length, 26)
+    assert.equal(captured.length, 27)
     const files = new Set()
     const hashes = new Set([
       '#online/4/prepared',
@@ -179,6 +179,17 @@ async function checkBrowser(engine, url) {
     assert.equal(await page.innerText('dialog .shot-caption strong'), 'New Supabase project')
     await page.click('dialog .shot-bar [data-action="zoom"]')
     assert.equal(await page.locator('dialog .zoomed').count(), 1)
+    const aligned = async () =>
+      page.locator('dialog .annotated').evaluate(async (el) => {
+        const image = el.querySelector('img')
+        await image.decode()
+        const a = image.getBoundingClientRect(),
+          b = el.querySelector('.highlight').getBoundingClientRect()
+        return ['width', 'height', 'top', 'left'].every((key) => Math.abs(a[key] - b[key]) < 1)
+      })
+    assert.ok(await aligned())
+    await page.click('dialog .shot-bar [data-action="zoom"]')
+    assert.ok(await aligned())
     await page.keyboard.press('Escape')
     await page.waitForSelector('dialog', { state: 'hidden' })
     assert.equal(await page.innerText('article .shot-caption strong'), 'New Supabase project')
@@ -207,8 +218,10 @@ async function checkBrowser(engine, url) {
       assert.equal(await editor.getAttribute('target'), '_blank')
       await db.locator('summary').first().click()
       assert.match(await db.innerText('.db-tabs'), /Untitled query/)
-      await db.locator('summary').last().click()
+      await db.getByText('Did a warning appear?', { exact: true }).click()
       assert.match(await db.innerText('ol'), /Run without RLS/)
+      await db.getByText('Where is Run?', { exact: true }).click()
+      assert.equal(await db.locator('.highlight').count(), 1)
       await safe()
     }
     await copySQL('check.sql')

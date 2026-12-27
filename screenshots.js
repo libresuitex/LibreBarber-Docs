@@ -16,11 +16,11 @@ const screens = {
   ],
   pool: [
     'Transaction pooler',
-    'Look for Transaction and port 6543. Use the host from your project. Never copy the example address.',
+    'This older example shows Transaction and port 6543. In your project use Connection parameters. Leave the connection string alone.',
   ],
   editor: [
     'Supabase SQL Editor',
-    'Use a blank query for each file. The green Run button executes the text in your editor. Only copy from the guide.',
+    'Find Run below the editor. Use only the text you copied from the guide, never the sample query.',
   ],
   setup: [
     'Database setup file',
@@ -28,7 +28,7 @@ const screens = {
   ],
   netproject: [
     'Netlify project address',
-    'After importing your GitHub copy, look for your own .netlify.app address. The example highlights where the address appears.',
+    'After importing your GitHub copy, look for your own .netlify.app address. Copy your own site address, including https://.',
   ],
   confirm: [
     'Confirmation email',
@@ -38,13 +38,14 @@ const screens = {
     'Demo homepage',
     'Look for My bookings and Book a cut. The sample shop is open for practice. A new hosted shop starts paused.',
   ],
-  account: [
-    'Customer sign in',
-    'Use Sign in for an existing account or Create account below the button to register.',
-  ],
+  account: ['Customer sign in', 'Select Create account below Sign in. If registered, sign in instead.'],
   register: [
     'Create account',
     'For a new hosted shop, use the owner’s email. Check your inbox for the confirmation link.',
+  ],
+  owner: [
+    'Set up my shop',
+    'Paste the code you saved in Step 6 into Owner setup code. Select Set up my shop once.',
   ],
   login: [
     'Staff sign in',
@@ -99,10 +100,10 @@ const walkthroughs = {
   'Create a Supabase project': ['supabase', 'project'],
   'Prepare the database': ['editor', 'setup'],
   'Connect Netlify': ['netlify', 'netproject'],
-  'Enter server settings': ['pool', 'netproject'],
+  'Enter server settings': ['pool'],
   'Set up sign in': ['confirm'],
-  'Check the installation': ['home', 'account', 'register'],
-  'Make yourself the owner': ['login', 'dashboard', 'settings', 'profile'],
+  'Check the installation': ['account', 'register', 'home'],
+  'Make yourself the owner': ['owner', 'dashboard', 'settings', 'profile'],
   'Get the files': ['win'],
   'Start your demo': ['home'],
   'Try a reservation': [
@@ -120,8 +121,28 @@ const walkthroughs = {
   'Create the first owner': ['account', 'register', 'login', 'dashboard', 'settings', 'profile'],
   'Check your host': ['repo'],
 }
+// Coordinates are percentages of the original capture. Highlights scale with the image.
+const highlights = {
+  gitfront: [91, 3, 7, 10],
+  repo: [81.8, 48, 7.8, 11],
+  netlify: [27, 49.5, 46, 6.3],
+  supabase: [11, 24, 75, 6.6],
+  project: [76, 92.1, 19.5, 5.7],
+  editor: [89, 78, 8.5, 6],
+  pool: [34, 9, 62.5, 6.4],
+  netproject: [51, 29, 36, 11],
+  account: [6.4, 75.2, 21, 6.5],
+  register: [7, 63.5, 86, 10],
+  owner: [22.8, 53.4, 54.4, 6.2],
+  dashboard: [0.8, 32.5, 14.8, 5.8],
+}
 function screenImage(id) {
-  return `<img src="assets/${id}.webp" alt="${screens[id][0]} screenshot. ${screens[id][1]}">`
+  const image = `<img src="assets/${id}.webp" alt="${screens[id][0]} screenshot. ${screens[id][1]}">`
+  if (!Object.hasOwn(highlights, id)) return image
+  const [x, y, w, h] = highlights[id]
+  return `<span class="annotated">${image}<svg aria-hidden="true" class="highlight" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.8" vector-effect="non-scaling-stroke"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.8" vector-effect="non-scaling-stroke"/></svg></span>`
 }
 function frame(ids, index, expanded = false) {
   const id = ids[index]
