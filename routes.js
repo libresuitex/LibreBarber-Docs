@@ -101,13 +101,13 @@ const owner = step(
     'Click <b>Set up my shop</b> once. Wait for the welcome screen.',
     'After setup, remove <b>OWNER_SETUP_CODE</b> from your host and redeploy. Use <b>/staff/login</b> for future visits.',
   ],
-  'You can open Settings. Follow the welcome screen to add your services, staff and hours.',
+  'The welcome screen opens on your site. Finish this guide, then return to that tab to set up your shop.',
   [['Shop setup guide', app + '/blob/main/docs/shop-setup.md']],
   'owner',
 )
 const keys = step(
   'Enter server settings',
-  'In Netlify, open <b>Project configuration → Environment variables</b>. Keep that tab open. Only add missing settings. Used the offline helper and imported its settings? Skip to Step 7 after the deploy succeeds.',
+  'In Netlify, open <b>Project configuration → Environment variables</b>. Follow the 10 settings below, one at a time. Keep any correct values you already entered.',
   [
     'In Netlify, open your project’s <b>Environment variables</b>. Choose <b>Add a variable → Add a single variable</b> for each Key. Enter its Value in Production. Click <b>Create variable</b>.',
     'In Supabase choose <b>Connect → Direct → Transaction pooler</b>. Under Connection parameters, copy the host for port 6543. Enter the saved app password separately. A working DATABASE_URL takes precedence.',
@@ -124,18 +124,18 @@ const keys = step(
 paths.online.steps = [
   step(
     'Get ready',
-    'Start on a computer with an email you control. GitHub will keep your copy of LibreBarber.',
+    'Use a computer and keep this guide open. GitHub, Supabase and Netlify open in new tabs. Return here after each task and select the next numbered step.',
     [
       '<a href="https://github.com/" target="_blank" rel="noopener">Open GitHub ↗</a>. If you have an account, choose <b>Sign in</b>.',
       'New to GitHub? Choose <b>Sign up</b> and follow the prompts. Confirm your email.',
-      'Leave GitHub open and return to this guide.',
+      'Return here. Select <b>Step 2 · Copy LibreBarber</b> below.',
     ],
     'Your profile picture appears in the top right of GitHub.',
     [['Try a sample shop instead', '#local/1']],
   ),
   step(
     'Copy LibreBarber',
-    'GitHub calls your copy a fork. You only need one. If you made a copy earlier, open it and choose <b>Sync fork → Update branch</b> if available. Stop if GitHub reports conflicts.',
+    'GitHub calls your copy a fork. Make one copy for your new shop. If you already made this copy, open it and check the name below.',
     [
       `Open <a href="${app}/fork" target="_blank" rel="noopener">Create your fork ↗</a>. Choose your account under <b>Owner</b>.`,
       'Keep the <b>main</b> branch selected. Click <b>Create fork</b>.',
@@ -147,7 +147,7 @@ paths.online.steps = [
   database,
   step(
     'Prepare the database',
-    'Use an empty project. Already finished database setup at /install? Keep the saved app password and skip to Step 5.',
+    'Use the empty project from Step 3. First check its status. Run setup only if the result says NEW PROJECT.',
     [
       'In the guide, click <b>Copy database check</b>. The check only reports a status.',
       'In Supabase, check the project name. In <b>SQL Editor</b>, use a blank query. To open one, click the <b>+</b> after the last tab at the top, above the text.',
@@ -160,12 +160,12 @@ paths.online.steps = [
   ),
   step(
     'Connect Netlify',
-    'Netlify turns your GitHub copy into a website. If you already imported it, go to the last instruction.',
+    'Connect the GitHub copy from Step 2. If you already imported it, copy its address below.',
     [
       '<a href="https://app.netlify.com/signup" target="_blank" rel="noopener">Join Netlify ↗</a> or sign in with the GitHub account that owns your copy.',
       `Open <a href="${net}" target="_blank" rel="noopener">Import a project ↗</a>. Choose <b>GitHub</b> and allow access to your copy.`,
       'Select your copy and the <b>main</b> branch. Keep the build settings. Choose a name, review the plan and deploy.',
-      'Copy your main address ending in <b>.netlify.app</b>. Keep it for the next steps. Paste it below. A settings error can appear until Step 6.',
+      'Copy your main address ending in <b>.netlify.app</b>. Paste it below. Stay in this guide for Step 6, even if your site shows a setup screen.',
     ],
     'You have one website address. Keep the Netlify project open.',
     [['Netlify plans', 'https://www.netlify.com/pricing/']],

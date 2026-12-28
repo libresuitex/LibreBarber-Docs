@@ -83,8 +83,17 @@ hooks.open = (id, i) => {
   if (!article) return
   const p = paths[id],
     total = p.steps.length
+  const previous = saved[id]?.at
+  if (id === 'online' && i === 0 && previous > 0 && saved[id].done.length < total) {
+    const resume = document.createElement('a')
+    resume.className = 'link'
+    resume.href = hooks.href(id)
+    resume.textContent =
+      'Already started? Resume Step ' + (previous + 1) + ' · ' + p.steps[previous].title
+    article.querySelector('h1').after(resume)
+  }
   const r = (saved[id] ??= { done: [], at: i, confirmed: [] })
-  r.at = i
+  if (!(id === 'online' && i === 0 && previous > 0)) r.at = i
   write()
   const aside = main.querySelector('aside')
   const status = document.createElement('div')
@@ -144,7 +153,18 @@ hooks.open = (id, i) => {
   toggle.onclick = () => mark(!r.done.includes(i))
   next.addEventListener('click', (e) => {
     if (next.hidden || (label && !confirmStep.checked)) return e.preventDefault()
-    if (!e.metaKey && !e.ctrlKey && !e.shiftKey) mark(true)
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    mark(true)
+    if (id === 'online' && i === total - 1 && r.done.length === total) {
+      e.preventDefault()
+      article.innerHTML = `<div class="step-meta"><div class="eyebrow">9 of 9 complete</div></div>
+        <h1 tabindex="-1">Your next step is on your shop website</h1>
+        <p class="lead">Return to the welcome screen you just opened. Enter your shop name, services and hours. Keep bookings off until you’ve tried a practice booking.</p>
+        <p>Remove <b>OWNER_SETUP_CODE</b> from Netlify and redeploy after owner setup. Use <b>/staff/login</b> next time.</p>
+        <div class="references">${link('Shop setup guide', app + '/blob/main/docs/shop-setup.md')}</div>`
+      article.querySelector('h1').focus()
+      window.scrollTo(0, 0)
+    }
   })
   if (tool === 'verify') {
     checkpoint.hidden = true

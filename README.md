@@ -2,7 +2,7 @@
 
 Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barbershop. Pick one guide, follow the pictures and check each step before moving on.
 
-**[Open the installation guide](https://libresuitex.github.io/LibreBarber-Docs/)** · [Download the PDF](https://libresuitex.github.io/LibreBarber-Docs/LibreBarber-Manual.pdf) · [Find a fix](https://libresuitex.github.io/LibreBarber-Docs/#help)
+**[Set up my barbershop · Step 1 of 9](https://libresuitex.github.io/LibreBarber-Docs/#online/1)** · [Download the PDF](https://libresuitex.github.io/LibreBarber-Docs/LibreBarber-Manual.pdf) · [Find a fix](https://libresuitex.github.io/LibreBarber-Docs/#help)
 
 | What would you like to do?                  | Start here                                                                       |
 | ------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -12,7 +12,7 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 | Manage your own Linux server                | [Self-hosting](https://libresuitex.github.io/LibreBarber-Docs/#server/1)         |
 | Use a different web host                    | [Other Node.js hosts](https://libresuitex.github.io/LibreBarber-Docs/#other/1)   |
 
-**Need a picture?** Open the screenshot below the instructions. Select **Enlarge** for a closer look. The PDF includes all 27 screenshots.
+**Need a picture?** Open the screenshot below the instructions. Select **Enlarge** for a closer look. The PDF includes 27 walkthrough screenshots and two optional installer examples.
 
 **Setting up Netlify?** Enter your public shop address in [Step 5](https://libresuitex.github.io/LibreBarber-Docs/#online/5). [Step 6](https://libresuitex.github.io/LibreBarber-Docs/#online/6) shows one variable at a time. Use **Jump to a setting** to go straight to a key. The guide reuses your public shop address and Supabase connection details (host and user only) until you reload or close the page. Paste passwords only into their intended private fields.
 

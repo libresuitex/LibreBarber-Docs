@@ -2,11 +2,11 @@
 const screens = {
   install: [
     'New shop installer',
-    'If you already saved app_password in Step 4, skip the database download. Go straight to Connect Netlify.',
+    'Optional installer for separate installations. Follow the numbered online guide only if you started there.',
   ],
   helper: [
     'Offline settings helper',
-    'Open the downloaded file on your computer. Enter secrets only in the local file or your host settings.',
+    'Optional tool for separate installations. The online guide uses Netlify directly.',
   ],
 
   gitfront: [
@@ -109,7 +109,7 @@ const walkthroughs = {
   'Create a Supabase project': ['supabase', 'project'],
   'Prepare the database': ['editor', 'setup'],
   'Connect Netlify': ['netlify', 'netproject'],
-  'Enter server settings': ['pool', 'install', 'helper'],
+  'Enter server settings': ['pool'],
   'Set up sign in': ['confirm'],
   'Check the installation': ['account', 'register', 'home'],
   'Make yourself the owner': ['owner', 'dashboard', 'settings', 'profile'],

@@ -31,9 +31,76 @@ async function checkCLI() {
   }
   console.log('Readiness checker passed success, outage and private link tests')
 }
+async function walkNewShop(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  page.setDefaultTimeout(7000)
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }),
+  )
+  await page.route('https://shop.example.test/**', (r) =>
+    r.fulfill({
+      json: { librebarber: 1, result: 'ready' },
+      headers: { 'Access-Control-Allow-Origin': new URL(url).origin },
+    }),
+  )
+  const start = url + '#online/1'
+  await page.goto(start)
+  const next = async (number) => {
+    await page.click('.actions .primary')
+    await page.waitForSelector('aside a[aria-current][href="#online/' + number + '"]', {
+      state: 'attached',
+    })
+  }
+  assert.match(await page.innerText('article h1'), /Get ready/)
+  await next(2)
+  assert.equal(
+    await page.getAttribute('article ol a', 'href'),
+    'https://github.com/libresuitex/librebarber/fork',
+  )
+  await next(3)
+  await page.goto(start)
+  await page.getByText(/Resume Step 3/).click()
+  await next(4)
+  await page.click('[data-db-file="check.sql"]')
+  for (const stage of ['results', 'new']) await page.click('[data-db="' + stage + '"]')
+  await page.click('[data-db-file="setup.sql"]')
+  for (const stage of ['setupResult', 'ready']) await page.click('[data-db="' + stage + '"]')
+  await next(5)
+  await page.fill('#shop-url', 'https://shop.example.test')
+  await next(6)
+  assert.doesNotMatch(await page.innerText('article'), /Skip to Step|offline helper|\/install/i)
+  for (let i = 0; i < 10; i++) {
+    assert.equal(await page.inputValue('#variable-picker'), String(i))
+    if (i === 2) {
+      await page.fill('#pool-host', 'aws-1-eu-west-2.pooler.supabase.com')
+      await page.fill('#pool-user', 'postgres.abcdefghijklmnopqrst')
+      await page.click('[data-move="1"]')
+    }
+    await page.click('[data-move="1"]')
+  }
+  await page.check('.confirm-step input')
+  await next(7)
+  await page.click('[data-sign="1"]')
+  await page.click('[data-sign="1"]')
+  await next(8)
+  await page.click('#inspect')
+  await page.waitForSelector('#result[data-state="success"]')
+  await page.check('.confirm-step input')
+  await next(9)
+  assert.equal(
+    await page.getAttribute('#staff-address', 'href'),
+    'https://shop.example.test/staff/login?setup=owner',
+  )
+  await page.check('.confirm-step input')
+  await page.click('.actions .primary')
+  assert.match(await page.innerText('article'), /9 of 9 complete/i)
+  await page.close()
+}
+
 async function checkBrowser(engine, url) {
   const browser = await engine.launch()
   try {
+    await walkNewShop(browser, url)
     const page = await browser.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -66,7 +133,7 @@ async function checkBrowser(engine, url) {
     )
     assert.equal(steps.length, 33)
     const captured = await page.evaluate(async () => {
-      const used = new Set(Object.values(walkthroughs).flat())
+      const used = new Set([...Object.values(walkthroughs).flat(), ...Object.keys(screens)])
       for (const id of used) {
         const img = new Image()
         img.src = 'assets/' + id + '.webp'
