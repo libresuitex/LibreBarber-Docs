@@ -1,0 +1,24 @@
+name: Check guide against LibreBarber
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 6 * * *'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: libresuitex/librebarber
+          ref: main
+          fetch-depth: 0
+          path: app-source
+          persist-credentials: false
+      - run: node scripts/check-sync.mjs app-source
