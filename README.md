@@ -18,7 +18,7 @@ Set up [LibreBarber](https://github.com/libresuitex/librebarber) for your barber
 
 **New to hosting?** Start with the sample shop. For an online shop, set aside a business email and check hosting, backup and email costs. You’ll need to approve the provider accounts yourself. This browser remembers your step, checkmarks and confirmed setting numbers. A checkmark records what you confirmed in the guide. It does not grant access or switch on bookings.
 
-**Already have a copy?** These instructions use [LibreBarber 09e9aec](https://github.com/libresuitex/librebarber/tree/09e9aec18aad98b90bac6131101a3ad417e92f0d) or later. Sync an older fork before setup. Keep a working `DATABASE_URL` and existing owner account. New shops use a private code for first sign-in.
+**Already have a copy?** These instructions use [LibreBarber 9b9f48d](https://github.com/libresuitex/librebarber/tree/9b9f48dff156b8ba07bd399b3ee622e18791f39f) or later. Sync an older fork before setup. Keep a working `DATABASE_URL` and existing owner account. New shops use a private code for first sign-in.
 
 **When do I connect my GitHub copy to Netlify?** In [Step 5](https://libresuitex.github.io/LibreBarber-Docs/#online/5), after you save the app password. For Steps 1–4, you only need GitHub and Supabase.
 
@@ -41,6 +41,6 @@ npm run manual
 npm test
 ```
 
-The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 1fb1a72](https://github.com/libresuitex/librebarber/tree/1fb1a721474ef2e78a89c60d7b5cb570a4014214). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. [Screenshot sources](SCREENSHOTS.md) include public signup pages, provider documentation and a sample shop.
+The manual comes from the same steps as the website. Include the updated PDF when changing instructions. The database bundle matches [LibreBarber 9b9f48d](https://github.com/libresuitex/librebarber/tree/9b9f48dff156b8ba07bd399b3ee622e18791f39f). Rebuild with `node scripts/bundle.mjs ../librebarber` using a checkout with that commit. CI checks a disposable Supabase database and browser flows. [Screenshot sources](SCREENSHOTS.md) include public signup pages, provider documentation and a sample shop.
 
 [MIT license](LICENSE) · [Manrope](assets/manrope-license.txt) · [Phosphor](assets/phosphor-license.txt)

@@ -1,5 +1,14 @@
 // Source notes and provider licenses in SCREENSHOTS.md. Never capture an owner’s actual shop.
 const screens = {
+  install: [
+    'New shop installer',
+    'If you already saved app_password in Step 4, skip the database download. Go straight to Connect Netlify.',
+  ],
+  helper: [
+    'Offline settings helper',
+    'Open the downloaded file on your computer. Enter secrets only in the local file or your host settings.',
+  ],
+
   gitfront: [
     'GitHub',
     'Choose Sign up at the top right. If you see your profile picture, you’re already signed in.',
@@ -100,7 +109,7 @@ const walkthroughs = {
   'Create a Supabase project': ['supabase', 'project'],
   'Prepare the database': ['editor', 'setup'],
   'Connect Netlify': ['netlify', 'netproject'],
-  'Enter server settings': ['pool'],
+  'Enter server settings': ['pool', 'install', 'helper'],
   'Set up sign in': ['confirm'],
   'Check the installation': ['account', 'register', 'home'],
   'Make yourself the owner': ['owner', 'dashboard', 'settings', 'profile'],

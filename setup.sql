@@ -1,4 +1,4 @@
--- LibreBarber · 1fb1a721474ef2e78a89c60d7b5cb570a4014214 · Supabase SQL Editor as postgres
+-- LibreBarber · 9b9f48dff156b8ba07bd399b3ee622e18791f39f · Supabase SQL Editor as postgres
 -- Run the complete file. Temporary helpers disappear when the session ends.
 -- Only for a new project. The script enables RLS. A repeat never changes a password.
 create or replace function pg_temp.shop_status() returns text language plpgsql
@@ -9,17 +9,17 @@ begin
   end if;
   if to_regnamespace('uc') is null and to_regnamespace('librebarber_ops') is null
      and not exists(select from pg_roles where rolname='urban_runtime') then
-    if exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
+    if exists(select from auth.users) or exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
     return 'NEW PROJECT';
   end if;
   if to_regclass('librebarber_ops.migrations') is null
      or not exists(select from pg_roles where rolname='urban_runtime' and rolcanlogin
                    and not rolsuper and not rolbypassrls and not rolcreaterole and not rolcreatedb)
      or not exists(select from storage.buckets where id='merchant-private' and public=false)
-     or exists(select required.name from unnest(array['shop','hours','overrides','services','chairs','customers','staff','skills','shifts','periods','bookings','claims','payments','cases','audit','limits','demo_users','sessions','simulated_transactions','demo_recovery','waitlist','waitlist_alerts','booking_reminders','booking_updates','waitlist_closure_notices','shop_images','shop_contacts','push_devices','push_log']) as required(name)
+     or exists(select required.name from unnest(array['shop','hours','overrides','services','chairs','customers','staff','skills','shifts','periods','bookings','claims','payments','cases','audit','limits','demo_users','sessions','simulated_transactions','demo_recovery','waitlist','waitlist_alerts','booking_reminders','booking_updates','waitlist_closure_notices','shop_images','shop_contacts','push_devices','push_log','register_shifts','sales','settlements','sale_corrections','products','suppliers','purchase_orders','recipes','stock_moves','club_settings','members','passports','client_notes','visit_feedback','reward_events','authenticators','privacy_requests','incidents','return_reminders','daily_digest']) as required(name)
                except select tablename::text from pg_tables where schemaname='uc' and rowsecurity)
   then return 'CHECK PROJECT'; end if;
-  if (select count(*) from librebarber_ops.migrations) <> 26
+  if (select count(*) from librebarber_ops.migrations) <> 40
      or exists(values ('20261221000100_urban.sql','312cadf4f32cb46ffea3a01df08f1a2b9036bbbc54b942ac88116a67b035cc5d'),
                       ('20261221000200_supabase.sql','064ad4ab37045baa78e60cdfdeb9fc8beb4868457aba731aa83367f0b17989dd'),
                       ('20261221000300_access.sql','d1c889913a3ab8046685b09034b808d174c0997cb67ba22a9eacc03aacc08fa5'),
@@ -45,7 +45,21 @@ begin
                       ('20261225000300_visit_terms.sql','39283a4b2eb29118caab3d34ff2dc0f4413df2a6efe04971200edc4738187fbb'),
                       ('20261225000400_shop_contacts.sql','d8e32837ab62d00a0881564f26ee60afb251d85b91b226a12a3f04b89200fc06'),
                       ('20261226000100_librebarber.sql','065fdf72b1a8a6094d1784daaf70b44702c032a50ed96843fc693e3099533442'),
-                      ('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6')
+                      ('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6'),
+                      ('20261228000100_register.sql','2e24df2dbd3f10cf2f70601b495d2c65440069e66280d4f30a046af9bd88fbb0'),
+                      ('20261229000100_inventory.sql','f51686cc6a810b3d873dad6874ac8b3c2c36298ff8c1a3766d3e25d5d694a53c'),
+                      ('20261230000100_customers.sql','7c9577cac2a2839c761a5a1a5006cce5ebef1929c29c1a9eb3d716172a8db61f'),
+                      ('20261231000100_shift_indexes.sql','361fd0a07b50dde3426d5659e9eeae903e020be080c40bf78945c213550f9fb4'),
+                      ('20270101000100_sessions.sql','aa2106840ea67138e281c4302c2b9a7597ae6754396d7deef93e26eda6875696'),
+                      ('20270101000200_authenticators.sql','fc6178c73a4d23ad039800872191dcc692530bb0630ee07d7a3cf6d914391f5e'),
+                      ('20270101000300_privacy.sql','5917d714460e7839645bb66a4d6ea82a666911348e483bfb0a72a81c44d01a3f'),
+                      ('20270101000400_hot_paths.sql','7227bdbd0e848c1bbaa2d991d433721d0ae4210bf53c2438c8c452afd0e2e1c9'),
+                      ('20270101000500_incidents.sql','85033a31785f40111214295bb5f7a0ae4d68d727b0be7551e2a820e67fff6933'),
+                      ('20270101000600_online_pause.sql','afe6be874a44abba2675057302136503d8915f6e3613d61c32208117d60168e7'),
+                      ('20270102000100_portraits.sql','0b4c272e09519701bb96ce3c91f3710560ffabe6aeadbe9670ecd222eb5bfdf7'),
+                      ('20270102000200_service_photos.sql','96bdeb400ac37c29a5411eecab088d220f7f8ec91710b9b2120457def7d387f4'),
+                      ('20270103000100_rebooking.sql','04d70a717ed4394670eb68ec58c37935ec916935edb19ca0010afee7a1b7ab69'),
+                      ('20270104000100_daily_digest.sql','f38dd3d62059b666281ce299f987d11330aba650f3bd3f36030fac87bb33c7c1')
                except select name,checksum from librebarber_ops.migrations)
      or not exists(select from uc.shop where id=1 and demo=false)
      or not has_schema_privilege('urban_runtime','uc','usage')
@@ -504,6 +518,284 @@ grant select,insert,delete on uc.push_devices,uc.push_log to urban_runtime;
 
 $migration$;
   insert into librebarber_ops.migrations(name,checksum) values('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6');
+  execute $migration$
+-- Keep original receipts intact. Corrections are independent ledger events.
+create table uc.register_shifts (
+ id uuid primary key default gen_random_uuid(), cashier uuid not null references uc.staff,
+ opened timestamptz not null default clock_timestamp(), opening integer not null check(opening>=0),
+ closed timestamptz, counted bigint check(counted>=0), expected bigint,
+ check ((closed is null and counted is null and expected is null) or
+ (closed is not null and counted is not null and expected is not null))
+);
+create unique index one_open_drawer on uc.register_shifts(cashier) where closed is null;
+create table uc.sales (
+ id uuid primary key, cashier uuid not null references uc.staff, booking uuid references uc.bookings,
+ drawer uuid references uc.register_shifts, created timestamptz not null default clock_timestamp(),
+ receipt jsonb not null, fingerprint text not null
+);
+create index sales_by_time on uc.sales(created);
+create index sales_by_drawer on uc.sales(drawer);
+create table uc.settlements (
+ booking uuid primary key references uc.bookings, sale uuid unique not null references uc.sales
+);
+create table uc.sale_corrections (
+ sale uuid primary key references uc.sales, actor uuid not null references uc.staff,
+ drawer uuid references uc.register_shifts, created timestamptz not null default clock_timestamp(),
+ kind text not null check(kind in ('refund','void')), reason text not null check(length(trim(reason)) between 1 and 200)
+);
+create index corrections_by_time on uc.sale_corrections(created);
+create table uc.products (
+ id uuid primary key default gen_random_uuid(), name text not null check(length(trim(name)) between 1 and 80),
+ price integer not null check(price>0), active boolean not null default true
+);
+create unique index active_product on uc.products(lower(name)) where active;
+do $$
+declare relation text;
+begin
+ foreach relation in array array['register_shifts','sales','settlements','sale_corrections','products'] loop
+  execute format('alter table uc.%I enable row level security',relation);
+  execute format('create policy server_only on uc.%I for all to urban_runtime using(true) with check(true)',relation);
+  execute format('grant select,insert on uc.%I to urban_runtime',relation);
+ end loop;
+end $$;
+grant update(active) on uc.products to urban_runtime;
+grant update(closed,counted,expected) on uc.register_shifts to urban_runtime;
+grant delete on uc.settlements to urban_runtime;
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261228000100_register.sql','2e24df2dbd3f10cf2f70601b495d2c65440069e66280d4f30a046af9bd88fbb0');
+  execute $migration$
+-- Existing register items remain untracked until an owner opts in.
+alter table uc.products
+ drop constraint products_price_check,
+ add column supply boolean not null default false,
+ add column tracked boolean not null default false,
+ add column unit text not null default 'pcs' check(unit in ('pcs','ml','g')),
+ add column quantity integer not null default 0 check(quantity>=0),
+ add column worth bigint not null default 0 check(worth between 0 and 9007199254740991),
+ add column threshold integer not null default 0 check(threshold>=0),
+ add column revision integer not null default 0,
+ add column category text not null default '',
+ add column description text not null default '',
+ add column barcode text,
+ add column photo text not null default '',
+ add constraint product_type check((supply and price=0 and tracked) or (not supply and price>0 and unit='pcs')),
+ add constraint tracked_stock check(tracked or (quantity=0 and worth=0));
+create unique index distinct_barcode on uc.products(barcode) where active;
+grant update(name,price,tracked,quantity,worth,revision,category,description,threshold,barcode,photo) on uc.products to urban_runtime;
+
+create table uc.suppliers (
+ id uuid primary key default gen_random_uuid(), name text not null, contact text not null,
+ notes text not null, revision integer not null default 0
+);
+create unique index supplier_name on uc.suppliers(lower(name));
+create table uc.purchase_orders (
+ id uuid primary key, supplier uuid not null references uc.suppliers,
+ lines jsonb not null, created timestamptz not null default clock_timestamp(),
+ actor uuid not null references uc.staff, status text not null default 'ordered' check(status in ('ordered','received','cancelled')),
+ resolved timestamptz, resolved_by uuid references uc.staff
+);
+create table uc.recipes (
+ service text references uc.services, product uuid references uc.products, amount integer not null check(amount>0),
+ primary key(service,product)
+);
+create table uc.stock_moves (
+ id uuid primary key default gen_random_uuid(), product uuid not null references uc.products,
+ actor uuid not null references uc.staff, created timestamptz not null default clock_timestamp(),
+ kind text not null, delta integer not null check(delta<>0), balance integer not null check(balance>=0),
+ cost bigint not null, revenue bigint not null default 0, note text not null default '',
+ sale uuid references uc.sales, booking uuid references uc.bookings, purchase uuid references uc.purchase_orders
+);
+create index stock_date on uc.stock_moves(created desc,id);
+create index product_history on uc.stock_moves(product,created desc);
+create unique index sale_stock_once on uc.stock_moves(sale,product,kind) where sale is not null;
+create unique index visit_stock_once on uc.stock_moves(booking,product) where booking is not null;
+create unique index order_stock_once on uc.stock_moves(purchase,product) where purchase is not null;
+do $$
+declare relation text;
+begin
+ foreach relation in array array['suppliers','purchase_orders','recipes','stock_moves'] loop
+  execute format('alter table uc.%I enable row level security',relation);
+  execute format('create policy server_only on uc.%I for all to urban_runtime using(true) with check(true)',relation);
+  execute format('grant select,insert on uc.%I to urban_runtime',relation);
+ end loop;
+end $$;
+grant update on uc.suppliers to urban_runtime;
+grant update(status,resolved,resolved_by) on uc.purchase_orders to urban_runtime;
+grant update(amount),delete on uc.recipes to urban_runtime;
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261229000100_inventory.sql','f51686cc6a810b3d873dad6874ac8b3c2c36298ff8c1a3766d3e25d5d694a53c');
+  execute $migration$
+create table uc.club_settings (
+ id integer primary key check(id=1), rules jsonb not null default '{}', revision integer not null default 0
+);
+insert into uc.club_settings(id) values (1);
+create table uc.members (
+ customer uuid primary key references uc.customers,
+ joined boolean not null default false,
+ code uuid unique not null default gen_random_uuid(),
+ referred_by uuid references uc.customers,
+ birthday text, reminders boolean not null default false,
+ check(customer is distinct from referred_by)
+);
+create table uc.passports (
+ booking uuid primary key references uc.bookings,
+ customer uuid not null references uc.customers,
+ style text not null default '', guard text not null default '', length text not null default '',
+ instructions text not null default '', shared boolean not null default false,
+ photo text, consented timestamptz, check((photo is null)=(consented is null)),
+ revision integer not null default 0
+);
+create table uc.client_notes (
+ customer uuid primary key references uc.customers, actor uuid not null references uc.staff,
+ body text not null, revision integer not null default 0
+);
+create table uc.visit_feedback (
+ booking uuid primary key references uc.bookings, customer uuid not null references uc.customers,
+ stars int not null check(stars between 1 and 5), body text not null, created timestamptz default clock_timestamp()
+);
+-- One row per source payment and beneficiary. Corrections invalidate the row through a join.
+create table uc.reward_events (
+ sale uuid references uc.sales, customer uuid references uc.customers,
+ points int not null, stamps int not null, perk text not null, birthday_year integer,
+ primary key(sale,customer)
+);
+create index rewards_by_customer on uc.reward_events(customer);
+do $$
+declare relation text;
+begin
+ foreach relation in array array['members','club_settings','passports','client_notes','visit_feedback','reward_events'] loop
+  execute format('alter table uc.%I enable row level security',relation);
+  execute format('create policy server_only on uc.%I for all to urban_runtime using(true) with check(true)',relation);
+  execute format('grant select,insert on uc.%I to urban_runtime',relation);
+ end loop;
+end $$;
+grant update on uc.members,uc.club_settings,uc.passports,uc.client_notes to urban_runtime;
+grant delete on uc.passports,uc.visit_feedback to urban_runtime;
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261230000100_customers.sql','7c9577cac2a2839c761a5a1a5006cce5ebef1929c29c1a9eb3d716172a8db61f');
+  execute $migration$
+-- Keep historical sales and closed visits out of the active scheduling indexes.
+create index if not exists booking_deadlines on uc.bookings(hold_until)
+  where state='hold';
+create index if not exists pending_visits on uc.bookings(starts_at)
+  where state in ('review','request');
+create index if not exists reserved_until on uc.bookings(blocked_until)
+  where state in ('hold','review','confirmed');
+create index if not exists shift_activity on uc.audit(action text_pattern_ops,id desc);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20261231000100_shift_indexes.sql','361fd0a07b50dde3426d5659e9eeae903e020be080c40bf78945c213550f9fb4');
+  execute $migration$
+alter table uc.sessions
+  add column handle uuid not null default gen_random_uuid() unique,
+  add column device text not null default 'Browser',
+  add column created timestamptz not null default now();
+create index sessions_by_account on uc.sessions(user_id,expires);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270101000100_sessions.sql','aa2106840ea67138e281c4302c2b9a7597ae6754396d7deef93e26eda6875696');
+  execute $migration$
+alter table uc.sessions add column pending boolean not null default false;
+create table uc.authenticators (
+ user_id uuid primary key,
+ sealed text not null,
+ counter bigint not null,
+ recovery text not null
+);
+alter table uc.authenticators enable row level security;
+grant select, insert, update, delete on uc.authenticators to urban_runtime;
+create policy server_only on uc.authenticators for all to urban_runtime using(true) with check(true);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270101000200_authenticators.sql','fc6178c73a4d23ad039800872191dcc692530bb0630ee07d7a3cf6d914391f5e');
+  execute $migration$
+create table uc.privacy_requests(
+ id uuid primary key default gen_random_uuid(),
+ requester uuid not null,
+ kind text not null check(kind in ('copy','delete')),
+ created timestamptz not null default now(),
+ reviewed timestamptz,
+ reviewer uuid
+);
+create unique index privacy_outstanding on uc.privacy_requests(requester,kind) where reviewed is null;
+alter table uc.privacy_requests enable row level security;
+grant select,insert,update on uc.privacy_requests to urban_runtime;
+create policy server_only on uc.privacy_requests for all to urban_runtime using(true) with check(true);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270101000300_privacy.sql','5917d714460e7839645bb66a4d6ea82a666911348e483bfb0a72a81c44d01a3f');
+  execute $migration$
+create index if not exists expiry_sessions on uc.sessions(expires);
+create index if not exists expiry_limits on uc.limits(expires);
+create index if not exists recent_completed on uc.bookings(completed_at)
+  where state='confirmed' and attendance='completed';
+create index if not exists visits_by_start on uc.bookings(starts_at);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270101000400_hot_paths.sql','7227bdbd0e848c1bbaa2d991d433721d0ae4210bf53c2438c8c452afd0e2e1c9');
+  execute $migration$
+create table uc.incidents (
+ day date not null,
+ area text not null,
+ hits integer not null default 1,
+ latest timestamptz not null default now(),
+ primary key(day,area)
+);
+alter table uc.incidents enable row level security;
+grant select,insert,update,delete on uc.incidents to urban_runtime;
+create policy server_only on uc.incidents for all to urban_runtime using(true) with check(true);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270101000500_incidents.sql','85033a31785f40111214295bb5f7a0ae4d68d727b0be7551e2a820e67fff6933');
+  execute $migration$
+alter table uc.shop add column online_paused boolean not null default false;
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270101000600_online_pause.sql','afe6be874a44abba2675057302136503d8915f6e3613d61c32208117d60168e7');
+  execute $migration$
+alter table uc.shop_images drop constraint shop_images_kind_check;
+alter table uc.shop_images add constraint shop_images_kind_check
+ check (kind in ('hero','logo') or kind like 'portrait:%');
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270102000100_portraits.sql','0b4c272e09519701bb96ce3c91f3710560ffabe6aeadbe9670ecd222eb5bfdf7');
+  execute $migration$
+alter table uc.shop_images drop constraint shop_images_kind_check;
+alter table uc.shop_images add constraint shop_images_kind_check
+ check (kind in ('hero','logo') or kind like 'portrait:%' or kind like 'service:%');
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270102000200_service_photos.sql','96bdeb400ac37c29a5411eecab088d220f7f8ec91710b9b2120457def7d387f4');
+  execute $migration$
+create table uc.return_reminders (
+ account uuid primary key references uc.customers on delete cascade,
+ opted_in timestamptz default now(),
+ last_visit uuid,
+ attempted_at timestamptz
+);
+alter table uc.return_reminders enable row level security;
+grant select,insert,update,delete on uc.return_reminders to urban_runtime;
+create policy server_only on uc.return_reminders for all to urban_runtime using(true) with check(true);
+create index completed_customer_cuts on uc.bookings(customer,starts_at desc) where attendance='completed' and state='confirmed';
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270103000100_rebooking.sql','04d70a717ed4394670eb68ec58c37935ec916935edb19ca0010afee7a1b7ab69');
+  execute $migration$
+create table uc.daily_digest (
+ account uuid primary key references uc.staff on delete cascade,
+ enabled boolean not null default true,
+ last_day date,
+ attempted_at timestamptz
+);
+alter table uc.daily_digest enable row level security;
+grant select,insert,update,delete on uc.daily_digest to urban_runtime;
+create policy server_only on uc.daily_digest for all to urban_runtime using(true) with check(true);
+
+$migration$;
+  insert into librebarber_ops.migrations(name,checksum) values('20270104000100_daily_digest.sql','f38dd3d62059b666281ce299f987d11330aba650f3bd3f36030fac87bb33c7c1');
   if exists(select from pg_roles where rolname='urban_runtime' and rolcanlogin) then
     raise exception 'Existing login preserved.';
   end if;

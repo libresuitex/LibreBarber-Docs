@@ -33,9 +33,9 @@ jobs:
           query < setup.sql > /tmp/first
           test "$(query < check.sql)" = 'ALREADY PREPARED'
           test "$(query < setup.sql)" = 'ALREADY PREPARED|'
-          test "$(query -c "select count(*) from pg_tables where schemaname='uc' and rowsecurity")" = 29
+          test "$(query -c "select count(*) from pg_tables where schemaname='uc' and rowsecurity")" = 49
           grep -Eq '^PREPARED[|][a-f0-9]{64}$' /tmp/first
-          test "$(query -c 'select count(*) from librebarber_ops.migrations')" = 26
+          test "$(query -c 'select count(*) from librebarber_ops.migrations')" = 40
           test "$(query -c "select public from storage.buckets where id='merchant-private'")" = f
           # Hosted postgres is not a member of the restricted login. Use the same login as the app.
           export PGPASSWORD=$(cut -d'|' -f2 /tmp/first)

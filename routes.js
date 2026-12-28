@@ -37,7 +37,7 @@ const paths = {
   },
 }
 
-const ref = '09e9aec18aad98b90bac6131101a3ad417e92f0d'
+const ref = '9b9f48dff156b8ba07bd399b3ee622e18791f39f'
 const zip = app + '/archive/' + ref + '.zip'
 const supa = 'https://supabase.com/dashboard'
 const dashboard = (label, page) =>
@@ -107,7 +107,7 @@ const owner = step(
 )
 const keys = step(
   'Enter server settings',
-  'In Netlify, open <b>Project configuration → Environment variables</b>. Keep that tab open. Only add missing settings.',
+  'In Netlify, open <b>Project configuration → Environment variables</b>. Keep that tab open. Only add missing settings. Used the offline helper and imported its settings? Skip to Step 7 after the deploy succeeds.',
   [
     'In Netlify, open your project’s <b>Environment variables</b>. Choose <b>Add a variable → Add a single variable</b> for each Key. Enter its Value in Production. Click <b>Create variable</b>.',
     'In Supabase choose <b>Connect → Direct → Transaction pooler</b>. Under Connection parameters, copy the host for port 6543. Enter the saved app password separately. A working DATABASE_URL takes precedence.',
@@ -147,7 +147,7 @@ paths.online.steps = [
   database,
   step(
     'Prepare the database',
-    'Use this guide and Supabase. Leave your GitHub copy alone until the database is ready.',
+    'Use an empty project. Already finished database setup at /install? Keep the saved app password and skip to Step 5.',
     [
       'In the guide, click <b>Copy database check</b>. The check only reports a status.',
       'In Supabase, check the project name. In <b>SQL Editor</b>, use a blank query. To open one, click the <b>+</b> after the last tab at the top, above the text.',

@@ -1,4 +1,4 @@
--- LibreBarber · 1fb1a721474ef2e78a89c60d7b5cb570a4014214 · Supabase SQL Editor as postgres
+-- LibreBarber · 9b9f48dff156b8ba07bd399b3ee622e18791f39f · Supabase SQL Editor as postgres
 -- Run the complete file. Temporary helpers disappear when the session ends.
 -- Checks only. No shop records or passwords are changed or returned.
 create or replace function pg_temp.shop_status() returns text language plpgsql
@@ -9,17 +9,17 @@ begin
   end if;
   if to_regnamespace('uc') is null and to_regnamespace('librebarber_ops') is null
      and not exists(select from pg_roles where rolname='urban_runtime') then
-    if exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
+    if exists(select from auth.users) or exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
     return 'NEW PROJECT';
   end if;
   if to_regclass('librebarber_ops.migrations') is null
      or not exists(select from pg_roles where rolname='urban_runtime' and rolcanlogin
                    and not rolsuper and not rolbypassrls and not rolcreaterole and not rolcreatedb)
      or not exists(select from storage.buckets where id='merchant-private' and public=false)
-     or exists(select required.name from unnest(array['shop','hours','overrides','services','chairs','customers','staff','skills','shifts','periods','bookings','claims','payments','cases','audit','limits','demo_users','sessions','simulated_transactions','demo_recovery','waitlist','waitlist_alerts','booking_reminders','booking_updates','waitlist_closure_notices','shop_images','shop_contacts','push_devices','push_log']) as required(name)
+     or exists(select required.name from unnest(array['shop','hours','overrides','services','chairs','customers','staff','skills','shifts','periods','bookings','claims','payments','cases','audit','limits','demo_users','sessions','simulated_transactions','demo_recovery','waitlist','waitlist_alerts','booking_reminders','booking_updates','waitlist_closure_notices','shop_images','shop_contacts','push_devices','push_log','register_shifts','sales','settlements','sale_corrections','products','suppliers','purchase_orders','recipes','stock_moves','club_settings','members','passports','client_notes','visit_feedback','reward_events','authenticators','privacy_requests','incidents','return_reminders','daily_digest']) as required(name)
                except select tablename::text from pg_tables where schemaname='uc' and rowsecurity)
   then return 'CHECK PROJECT'; end if;
-  if (select count(*) from librebarber_ops.migrations) <> 26
+  if (select count(*) from librebarber_ops.migrations) <> 40
      or exists(values ('20261221000100_urban.sql','312cadf4f32cb46ffea3a01df08f1a2b9036bbbc54b942ac88116a67b035cc5d'),
                       ('20261221000200_supabase.sql','064ad4ab37045baa78e60cdfdeb9fc8beb4868457aba731aa83367f0b17989dd'),
                       ('20261221000300_access.sql','d1c889913a3ab8046685b09034b808d174c0997cb67ba22a9eacc03aacc08fa5'),
@@ -45,7 +45,21 @@ begin
                       ('20261225000300_visit_terms.sql','39283a4b2eb29118caab3d34ff2dc0f4413df2a6efe04971200edc4738187fbb'),
                       ('20261225000400_shop_contacts.sql','d8e32837ab62d00a0881564f26ee60afb251d85b91b226a12a3f04b89200fc06'),
                       ('20261226000100_librebarber.sql','065fdf72b1a8a6094d1784daaf70b44702c032a50ed96843fc693e3099533442'),
-                      ('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6')
+                      ('20261227000100_device_reminders.sql','3e6d121c7bbd3419fb1c1839bcd695e64b32923697f68dcf327dc46a73e3a4f6'),
+                      ('20261228000100_register.sql','2e24df2dbd3f10cf2f70601b495d2c65440069e66280d4f30a046af9bd88fbb0'),
+                      ('20261229000100_inventory.sql','f51686cc6a810b3d873dad6874ac8b3c2c36298ff8c1a3766d3e25d5d694a53c'),
+                      ('20261230000100_customers.sql','7c9577cac2a2839c761a5a1a5006cce5ebef1929c29c1a9eb3d716172a8db61f'),
+                      ('20261231000100_shift_indexes.sql','361fd0a07b50dde3426d5659e9eeae903e020be080c40bf78945c213550f9fb4'),
+                      ('20270101000100_sessions.sql','aa2106840ea67138e281c4302c2b9a7597ae6754396d7deef93e26eda6875696'),
+                      ('20270101000200_authenticators.sql','fc6178c73a4d23ad039800872191dcc692530bb0630ee07d7a3cf6d914391f5e'),
+                      ('20270101000300_privacy.sql','5917d714460e7839645bb66a4d6ea82a666911348e483bfb0a72a81c44d01a3f'),
+                      ('20270101000400_hot_paths.sql','7227bdbd0e848c1bbaa2d991d433721d0ae4210bf53c2438c8c452afd0e2e1c9'),
+                      ('20270101000500_incidents.sql','85033a31785f40111214295bb5f7a0ae4d68d727b0be7551e2a820e67fff6933'),
+                      ('20270101000600_online_pause.sql','afe6be874a44abba2675057302136503d8915f6e3613d61c32208117d60168e7'),
+                      ('20270102000100_portraits.sql','0b4c272e09519701bb96ce3c91f3710560ffabe6aeadbe9670ecd222eb5bfdf7'),
+                      ('20270102000200_service_photos.sql','96bdeb400ac37c29a5411eecab088d220f7f8ec91710b9b2120457def7d387f4'),
+                      ('20270103000100_rebooking.sql','04d70a717ed4394670eb68ec58c37935ec916935edb19ca0010afee7a1b7ab69'),
+                      ('20270104000100_daily_digest.sql','f38dd3d62059b666281ce299f987d11330aba650f3bd3f36030fac87bb33c7c1')
                except select name,checksum from librebarber_ops.migrations)
      or not exists(select from uc.shop where id=1 and demo=false)
      or not has_schema_privilege('urban_runtime','uc','usage')

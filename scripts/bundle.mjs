@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-const ref = '1fb1a721474ef2e78a89c60d7b5cb570a4014214'
+const ref = '9b9f48dff156b8ba07bd399b3ee622e18791f39f'
 const repo = process.argv[2]
 if (!repo) throw Error('Pass the path to a LibreBarber checkout.')
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' })
 const paths = git('ls-tree', '-r', '--name-only', ref, 'supabase/migrations').trim().split('\n')
-if (paths.length !== 26) throw Error('Check migration count.')
+if (paths.length !== 40) throw Error('Check migration count.')
 const migrations = paths.map((path) => {
   const name = path.split('/').pop()
   const sql = git('show', ref + ':' + path).replaceAll('\r\n', '\n')
@@ -17,7 +17,7 @@ const migrations = paths.map((path) => {
 const tables = migrations.flatMap(({ sql }) =>
   Array.from(sql.matchAll(/^create table (?:uc\.)?(\w+)/gim), (m) => m[1]),
 )
-if (new Set(tables).size !== 29) throw Error('Review the expected shop tables.')
+if (new Set(tables).size !== 49) throw Error('Review the expected shop tables.')
 const header = `-- LibreBarber · ${ref} · Supabase SQL Editor as postgres
 -- Run the complete file. Temporary helpers disappear when the session ends.
 `
@@ -29,7 +29,7 @@ begin
   end if;
   if to_regnamespace('uc') is null and to_regnamespace('librebarber_ops') is null
      and not exists(select from pg_roles where rolname='urban_runtime') then
-    if exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
+    if exists(select from auth.users) or exists(select from storage.buckets where id='merchant-private') then return 'CHECK PROJECT'; end if;
     return 'NEW PROJECT';
   end if;
   if to_regclass('librebarber_ops.migrations') is null

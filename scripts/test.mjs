@@ -75,7 +75,7 @@ async function checkBrowser(engine, url) {
       }
       return [...used]
     })
-    assert.equal(captured.length, 27)
+    assert.equal(captured.length, 29)
     const files = new Set()
     const hashes = new Set([
       '#online/4/prepared',
